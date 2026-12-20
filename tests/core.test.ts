@@ -384,7 +384,23 @@ test('Official reference text excludes scripts and page navigation', () => {
   );
 });
 
-import { finishText } from '../lib/server/format';
+import { comparisonTakeaways, finishText } from '../lib/server/format';
+
+test('A comparison has decision points even if only a table came back', () => {
+  const sample = widgetSchema.parse(book);
+  assert.ok(sample.type === 'college_comparison');
+  const prose =
+    'Here are two options.\n\n| School | Cost |\n| --- | ---: |\n| West | 2L |\n| East | 1.5L |\n\nWhich do you prefer?';
+  const result = comparisonTakeaways(prose, sample);
+  assert.match(result, /₹50,000/);
+  assert.equal(result.match(/^- /gm)?.length, 2);
+  assert.ok(result.indexOf('- **Fees') > result.indexOf('East'));
+  assert.ok(result.endsWith('Which do you prefer?'));
+  assert.equal(comparisonTakeaways(result, sample), result);
+  assert.equal(comparisonTakeaways(text, sample), text);
+  sample.colleges[0].annual_tuition_inr = null;
+  assert.doesNotMatch(comparisonTakeaways(prose, sample), /₹|Infinity/);
+});
 import { accountOf, googleOptions, returnNotice } from '../lib/account';
 
 test('Decorative emoji and emphasis do not trigger a second closing question', () => {

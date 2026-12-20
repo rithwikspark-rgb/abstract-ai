@@ -242,6 +242,7 @@ async function costFromComparison(latest, data) {
     );
   assert.deepEqual(rows[0], rows[1]);
   assert.equal(data.structure.tables >= 1, true);
+  assert.ok(data.structure.bullets >= 1, 'Expected a table plus at least one decision point');
   const order = [];
   for (const [type, field, dirn] of [
     ['fees', 'annual_tuition_inr', 1],

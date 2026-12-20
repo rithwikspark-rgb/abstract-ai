@@ -101,6 +101,63 @@ test('Compare, recalculate, save, follow up, reload and switch modes', async ({ 
   await expect(input(page)).toBeEnabled();
   await expect(page.locator('aside')).not.toContainText('notebook');
 });
+test('Synthetic Search metadata survives reload and chat rename, then the chat can be removed', async ({
+  page,
+}) => {
+  await signUp(page);
+  await button(page, 'Attach or search').click();
+  await page.getByRole('switch', { name: 'Web search' }).click();
+  await expect(page.locator('.search-on')).toBeVisible();
+  const question = 'What should I review this week?';
+  const verifySources = async () => {
+    await expect(page.locator('.answer .sources a')).toHaveAttribute('href', 'https://example.org/');
+    await expect(
+      page
+        .frameLocator('iframe[title="Google Search suggestions"]')
+        .getByText('Local search suggestion'),
+    ).toBeVisible();
+  };
+  await ask(page, question, true);
+  await verifySources();
+  await button(page, 'Options for ' + question).click();
+  await button(page, 'Rename').click();
+  await page.getByLabel('Chat title').fill('Practice revision');
+  await button(page, 'Save title').click();
+  await expect(button(page, 'Practice revision')).toBeVisible();
+  await page.reload();
+  await button(page, 'Practice revision').click();
+  await verifySources();
+  await button(page, 'Options for Practice revision').click();
+  await button(page, 'Delete').click();
+  await button(page, 'Delete chat').click();
+  await expect(button(page, 'Practice revision')).toHaveCount(0);
+  await page.reload();
+  await expect(button(page, 'Temporary chat')).toBeEnabled();
+  await expect(page.locator('.history-line')).toHaveCount(0);
+});
+
+test('Stopping a partial answer leaves a restorable draft and no saved chat', async ({ page }) => {
+  await signUp(page);
+  const question = 'Slow local practice answer';
+  await input(page).fill(question);
+  await button(page, 'Send message').click();
+  await page.getByRole('button', { name: /18\+.*Send/ }).click();
+  await expect(page.locator('.answer .prose')).toContainText('Let’s');
+  await button(page, 'Stop streaming').click();
+  await expect(page.locator('.composer-dock').getByRole('alert')).toContainText('Answer stopped.');
+  await button(page, 'Restore draft').click();
+  await expect(input(page)).toHaveValue(question);
+  await expect
+    .poll(async () => {
+      const response = await page.request.get('http://127.0.0.1:56196/status');
+      return (await response.json()).active;
+    })
+    .toBe(0);
+  await page.reload();
+  await expect(button(page, 'Temporary chat')).toBeEnabled();
+  await expect(page.locator('.history-line')).toHaveCount(0);
+});
+
 test('A calculator never assigns the same fee to two different colleges', async ({ page }) => {
   await signUp(page);
   const answer = await ask(page, 'Scholarship example with a mixed estimate', true);

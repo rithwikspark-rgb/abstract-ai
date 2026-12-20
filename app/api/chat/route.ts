@@ -1,4 +1,4 @@
-import { finishText } from '@/lib/server/format';
+import { comparisonTakeaways, finishText } from '@/lib/server/format';
 import { inputSchema } from '@/lib/validation';
 import { ApiError, body, databaseError, noCache, route } from '@/lib/server/http';
 import { admit } from '@/lib/server/rate';
@@ -75,6 +75,8 @@ export const POST = route(async (req, identity) => {
           );
           prose = paragraphs.join('\n\n');
         }
+        if (comparison && /\b(?:compare|comparing|comparison|vs|versus)\b/i.test(text))
+          prose = comparisonTakeaways(prose, comparison);
         content = finishText(prose, answer.origin === 'official' ? answer.sources : []);
         if (
           /\b(scholarships?|fee calculator|financial aid|calculate (?:my |the )?(?:fees?|cost)|education loan)\b/i.test(

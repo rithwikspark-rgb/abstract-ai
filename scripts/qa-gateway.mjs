@@ -155,9 +155,11 @@ http
         value.slice(i + 6),
       ];
       const search = !!body.tools?.some((t) => t.googleSearch);
+      const slow = body.contents.at(-1).parts.at(-1).text === 'Slow local practice answer';
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' });
       for (const [index, text] of pieces.entries()) {
-        await wait(Number(process.env.QA_CHUNK_MS || 120));
+        await wait(slow && index ? 1200 : Number(process.env.QA_CHUNK_MS || 120));
+        if (res.destroyed) break;
         const last = index === pieces.length - 1;
         const candidate = { content: { role: 'model', parts: [{ text }] } };
         if (last) {
@@ -165,6 +167,7 @@ http
           if (search)
             candidate.groundingMetadata = {
               groundingChunks: [{ web: { uri: 'https://example.org/', title: 'QA source' } }],
+              searchEntryPoint: { renderedContent: '<span>Local search suggestion</span>' },
             };
         }
         res.write(

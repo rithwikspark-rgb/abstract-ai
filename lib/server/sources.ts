@@ -11,6 +11,7 @@ const amity = /\bamity\b/i,
   madras = /\biit\s*(?:m|madras)\b/i;
 const aid = /scholar|financial aid|waiver/i,
   compare = /vs\.?|compar|fees?|cost|tuition/i;
+const computing = /\b(?:computer science|cse|cs)\b/i;
 const references: Reference[] = [
   { for: amity, topic: aid, title: 'Amity · Scholarships', url: 'https://amity.edu/scholarships/' },
   {
@@ -32,6 +33,18 @@ const references: Reference[] = [
     url: 'https://www.bitsadmission.com/FD/FD_fee.html',
   },
   { for: vit, title: 'VIT · Undergraduate fees', url: 'https://vit.ac.in/admission/ug/fee-structure' },
+  {
+    for: bits,
+    topic: computing,
+    title: 'BITS · B.E. Computer Science',
+    url: 'https://www.bits-pilani.ac.in/academics/integrated-first-degree/b-e-computer-science/',
+  },
+  {
+    for: vit,
+    topic: computing,
+    title: 'VIT · Undergraduate programmes',
+    url: 'https://vit.ac.in/programmes-offered-ug-admissions',
+  },
   {
     for: amity,
     title: 'Amity Noida · Programmes',
@@ -190,7 +203,7 @@ export async function officialPages(query: string) {
     if (ref.for.test(query) && (!ref.topic || ref.topic.test(query)) && !selected.has(ref.url))
       selected.set(ref.url, ref);
   const results = await Promise.all(
-    [...selected.values()].slice(0, 4).map((item) => {
+    [...selected.values()].slice(0, computing.test(query) ? 6 : 4).map((item) => {
       const hit = cache.get(item.url);
       if (hit && hit.until > Date.now()) return hit.result;
       const result = fetchPage(item);
@@ -207,5 +220,10 @@ export async function officialPages(query: string) {
         ...pages.flatMap((p) => p.parts),
       ]
     : [];
+  if (pages.some((p) => p.reference.title === 'BITS · B.E. Computer Science')) {
+    parts.push({
+      text: 'Programme title from the BITS course listing: B.E. Computer Science. Correct a generic B.Tech label for BITS in both the table and the cards. Keep the degree title for each institution precise. Do not infer an attendance policy from a degree title or fee document.',
+    });
+  }
   return { parts, sources: pages.map((p) => p.reference) };
 }
