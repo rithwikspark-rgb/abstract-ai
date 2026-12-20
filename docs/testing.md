@@ -18,3 +18,16 @@ Use a disposable Supabase-compatible stack with Auth and PostgREST. Do not point
 Use disposable browser contexts on the actual deployment. Supply only synthetic profile data, documents and photos. Check both the visible UI and persisted rows, particularly after reloading, switching modes or accepting an automatic update. Compare source notices with the generation route’s final `sourceMode`. Only `google` proves native Search grounding. The `official` fallback uses a known institutional URL and `unavailable` indicates no live source.
 
 Never commit browser storage, test identities, raw provider logs or credentials. Treat model capacity failures separately from the controlled database tests.
+
+Run the live browser suite only with permission for the target deployment and sufficient API quota. Each group starts with a fresh browser context and uses synthetic data. Its results, screenshots and test row identifiers stay in the ignored local QA directory.
+
+```sh
+export QA_URL=https://your-deployment.vercel.app
+export LIVE_QA=synthetic
+for suite in sources profile attachments guidance recall memory
+do
+  node scripts/live-qa.mjs "$suite"
+done
+```
+
+For a Google end-to-end check, use a dedicated demo account and a private window. Start with a synthetic guest chat, sign up with Google, reload that chat, then sign out. Verify that a new guest has a blank workspace. Sign back in with the same Google account and verify that only the original saved data returns. Check that the final address contains no callback parameters. The automated suite covers the Google buttons, cancellation, preservation of guest state and the switch warning. It does not automate third-party consent or hold any account credentials.

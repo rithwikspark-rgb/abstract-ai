@@ -341,3 +341,42 @@ test('Official reference text excludes scripts and page navigation', () => {
     'Cost is 10',
   );
 });
+
+import { finishText } from '../lib/server/format';
+import { googleOptions, returnNotice } from '../lib/account';
+
+test('Decorative emoji and emphasis do not trigger a second closing question', () => {
+  for (const suffix of [' 🎓', ' ✨', '** 💡', '”', '']) {
+    const result = finishText('Which course would you like to explore?' + suffix);
+    assert.equal(result.split('?').length, 2);
+  }
+  assert.equal(finishText('Let’s explore your options.').split('?').length, 2);
+  assert.equal(finishText('🎓✨📌💡 Which one?').match(/\p{Extended_Pictographic}/gu)?.length, 3);
+});
+
+test('Account actions use the current origin, basic Google identity and safe cancellation copy', () => {
+  const options = googleOptions('https://app.example.org');
+  assert.equal(options.provider, 'google');
+  assert.equal(options.options.redirectTo, 'https://app.example.org/');
+  assert.equal('scopes' in options.options, false);
+  assert.equal(returnNotice(null, 'signup', false), '');
+  assert.match(returnNotice('identity_already_exists', 'signup', true), /already linked/);
+  assert.match(returnNotice('access_denied', 'signin', true), /canceled/);
+  assert.doesNotMatch(
+    returnNotice('private provider detail', 'signup', true),
+    /private provider detail/,
+  );
+});
+test('A current city is distinct from a location preference', () => {
+  const patch = { current_city: 'Hyderabad', preferred_locations: ['Hyderabad'] };
+  const candidate = { patch, facts: [] };
+  assert.equal(
+    supportedFacts('I am studying in Hyderabad.', candidate, defaults).patch.preferred_locations,
+    undefined,
+  );
+  assert.deepEqual(
+    supportedFacts('I live in Hyderabad and prefer Hyderabad.', candidate, defaults).patch
+      .preferred_locations,
+    ['Hyderabad'],
+  );
+});

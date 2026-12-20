@@ -12,7 +12,7 @@ export function client() {
   if (!url || !key)
     throw new Error('Supabase isn’t configured. Add the public project URL and key to connect.');
   return (authClient ??= createClient(url, key, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' },
   }));
 }
 

@@ -1,3 +1,4 @@
+import { finishText } from '@/lib/server/format';
 import { inputSchema } from '@/lib/validation';
 import { ApiError, body, databaseError, noCache, route } from '@/lib/server/http';
 import { admit } from '@/lib/server/rate';
@@ -13,20 +14,6 @@ import { defaultEstimate, rupees } from '@/lib/finance';
 export const runtime = 'nodejs';
 export const maxDuration = 180;
 export const dynamic = 'force-dynamic';
-
-function finishText(content: string) {
-  if (!content) throw new ApiError(502, 'Gemini didn’t provide a visible answer. Please try again.');
-  let count = 0;
-  const clean = content.replace(
-    /\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*/gu,
-    (emoji) => (++count <= 3 ? emoji : ''),
-  );
-  const question = /[?？][\s*_"’”]*$/.test(clean) ? '' : '\n\nWhat would you like to explore next?';
-  const result = clean + question + (count ? '' : ' 🎓');
-  if (result.length > 30000)
-    throw new ApiError(502, 'The answer was too long to display. Try a more specific question.');
-  return result;
-}
 
 export const POST = route(async (req, identity) => {
   const input = await body(req, inputSchema, 18_000_000);

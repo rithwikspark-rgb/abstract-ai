@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Bookmark,
   Calculator,
+  CircleUserRound,
+  LogIn,
   Ellipsis,
   MessageSquare,
   PanelLeftClose,
@@ -25,6 +27,8 @@ interface SidebarProps {
   onManage: (s: Session, action: 'rename' | 'delete') => void;
   onSaved: () => void;
   onProfile: () => void;
+  onAccount: () => void;
+  linked: boolean;
   onCalculator: () => void;
   onMore: () => void;
   more: boolean;
@@ -57,6 +61,8 @@ export default function Sidebar({
   onManage,
   onSaved,
   onProfile,
+  onAccount,
+  linked,
   onCalculator,
   onMore,
   more,
@@ -254,6 +260,12 @@ export default function Sidebar({
         )}
       </div>
       <div className="sidebar-bottom">
+        {!temporary && (
+          <button className="account-link" type="button" disabled={busy} onClick={onAccount}>
+            {linked ? <CircleUserRound size={17} /> : <LogIn size={17} />}
+            {linked ? 'My account' : 'Sign in / Sign up'}
+          </button>
+        )}
         <button
           title={temporary ? 'Leave temporary chat to view your profile' : 'Profile settings'}
           aria-label="Profile settings"

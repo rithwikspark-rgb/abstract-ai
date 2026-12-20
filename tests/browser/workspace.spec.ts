@@ -117,3 +117,53 @@ test('Accessible landing, mobile comparison and loan tool', async ({ page }) => 
     .analyze();
   expect(result.violations.map((v) => [v.id, v.nodes[0].target])).toEqual([]);
 });
+
+test('Guest account choices, sign-in switch warning and privacy link', async ({ page }) => {
+  await button(page, 'Sign in / Sign up').click();
+  const panel = page.getByRole('dialog');
+  await expect(button(page, 'Sign up with Google')).toBeVisible();
+  await expect(button(page, 'Sign in with Google')).toBeVisible();
+  await expect(panel.getByText('Privacy details')).toHaveAttribute('href', '/privacy');
+  await expect(panel.locator('.google-button img').first()).toHaveJSProperty('complete', true);
+  await page.keyboard.press('Escape');
+  await ask(page, 'Plan my revision', true);
+  await button(page, 'Sign in / Sign up').click();
+  await button(page, 'Sign in with Google').click();
+  await expect(panel).toContainText('Open a different workspace?');
+  await button(page, 'Go back').click();
+  await expect(button(page, 'Sign up with Google')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await button(page, 'Temporary chat').click();
+  await expect(button(page, 'Sign in / Sign up')).toHaveCount(0);
+  await page.goto('/privacy');
+  await expect(page.getByRole('heading', { name: 'Privacy at Abstract AI' })).toBeVisible();
+  await page.getByText('Return to Abstract AI').click();
+  await expect(input(page)).toBeEnabled();
+  await expect(page.locator('.history-list')).toContainText('Plan my revision');
+});
+
+test('An OAuth cancellation keeps the guest session and removes callback details', async ({ page }) => {
+  await ask(page, 'Bring a sample application list', true);
+  await page.goto('/?error=access_denied&error_description=synthetic-cancellation');
+  await expect(page.getByRole('dialog')).toContainText('Sign-in canceled');
+  await expect(page).toHaveURL(/\/$/);
+  await page.keyboard.press('Escape');
+  await page.locator('.history-list').getByTitle('Bring a sample application list').click();
+  await expect(page.locator('.answer .followups')).toHaveCount(1);
+});
+
+test('Keyboard and mobile users can reach Google account actions', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 760 });
+  await button(page, 'Open sidebar').click();
+  await button(page, 'Sign in / Sign up').click();
+  await expect(button(page, 'Sign up with Google')).toBeVisible();
+  await expect(button(page, 'Sign in with Google')).toBeVisible();
+  const dialog = page.getByRole('dialog');
+  expect(await dialog.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
+  const audit = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(audit.violations.map((v) => [v.id, v.nodes[0].target])).toEqual([]);
+  await page.keyboard.press('Escape');
+  await expect(input(page)).toBeVisible();
+});

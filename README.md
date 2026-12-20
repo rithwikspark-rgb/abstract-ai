@@ -1,5 +1,7 @@
 # Abstract AI
 
+[Open the live demo](https://abstract-ai-seven.vercel.app) · [Privacy](https://abstract-ai-seven.vercel.app/privacy) · [Verification guide](docs/testing.md)
+
 A college advisor for adult learners, with streamed answers, side-by-side comparisons, an editable cost and loan calculator, and optional cross-chat memory. The interface is designed around Indian programmes, rupee fees and packages in lakh per annum.
 
 ![Abstract AI workspace](qa/workspace.png)
@@ -8,6 +10,7 @@ A college advisor for adult learners, with streamed answers, side-by-side compar
 
 - Ask about courses, admissions or a campus. Web Search requests native Gemini grounding for the current turn. Time-sensitive topics request it automatically.
 - Compare two to four colleges, sort the result and use **Calculate total cost** to load a college’s figures into the calculator. Change tuition, duration, hostel, scholarship and loan inputs to see an instant estimate. Payback uses gross annual salary. Verify fees, aid and salaries independently.
+- Open **Sign in / Sign up** in the sidebar, or **Student profile → Account**. **Sign up with Google** links a new Google identity to the current guest workspace. **Sign in with Google** opens a returning account without merging other guest data. Sign out on shared devices.
 - Open **Student profile** to fill out the questionnaire, control automatic learning, manage individual memories or link an email. The browser has its own anonymous Supabase identity until an account is linked.
 - Use the plus menu for camera, photo, PDF, text and DOCX uploads, up to four files and 3 MB total. Use voice input in browsers supporting speech recognition.
 
@@ -44,6 +47,12 @@ cp .env.example .env.local
 | `KV_REST_API_URL` and `KV_REST_API_TOKEN`  | Optional Redis REST pair for shared 60-second rate counters across all modes             |
 
 For Vercel, import this repository with the Next.js preset, set the four required variables for production and deploy. Rebuild after changing any public variable. Keep preview builds isolated from production data and secrets. The default function region is Mumbai. Commercial use, real student data and public scale require appropriate provider plans, consent and operational controls.
+
+## Google accounts
+
+Set up a Google web application client following the [Supabase Google guide](https://supabase.com/docs/guides/auth/social-login/auth-google). Set the JavaScript origin to your site and use the exact Supabase Auth callback address shown by your own project. Enable Google and manual identity linking under **Authentication → Sign In / Providers**. Save the Google OAuth client secret only in Supabase. Keep nonce checks and email verification enabled. The app uses the default basic identity scopes, a same-origin return and PKCE. The [Google sign-in mark](https://developers.google.com/identity/branding-guidelines) belongs to Google.
+
+Each guest has an independent Supabase identity. A new account is linked using the Supabase identity API so existing row owners remain unchanged. Returning sign-in switches to that account. Google identity fields are excluded from the model’s profile input. Profile settings also support email confirmation and magic links. The browser must finish the redirect in the same session.
 
 ## How it works
 

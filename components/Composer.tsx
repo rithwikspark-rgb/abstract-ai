@@ -466,7 +466,10 @@ export default function Composer({
       <p className="disclaimer">
         {temporary
           ? 'Not saved to history. Gemini still processes messages.'
-          : 'Check important details with the college. AI can make mistakes.'}
+          : 'AI can make mistakes. Check details with the college.'}{' '}
+        <a href="/privacy" target="_blank" rel="noopener noreferrer">
+          Privacy
+        </a>
       </p>
     </div>
   );

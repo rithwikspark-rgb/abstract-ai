@@ -70,6 +70,17 @@ export function supportedFacts(text: string, learned: Learned, previous: Profile
       if (supported.length) Object.assign(patch, { [key]: supported });
     } else if (supports(value)) Object.assign(patch, { [key]: value });
   }
+  // Living in a city alone is not a stated preference to study there.
+  const preference =
+    /\b(?:prefer(?:red)?|open to|willing to|want to study|look(?:ing)? for (?:a |an )?(?:school|college|university)|stay in|targeting|move to|want to attend)\b/i.test(
+      text,
+    );
+  if (!preference && patch.preferred_locations && patch.current_city) {
+    patch.preferred_locations = patch.preferred_locations.filter(
+      (city) => normalize(city) !== normalize(patch.current_city!),
+    );
+    if (!patch.preferred_locations.length) delete patch.preferred_locations;
+  }
   const classLevel = text.match(
     /\b(?:doing|studying|currently in|i(?:'m| am) in|pursuing)\s+((?:class\s*)?(?:11|12)(?:th)?\s+(?:PCM[B]?|PCB|science|arts|commerce|humanities|business studies))\b/i,
   );
@@ -93,6 +104,12 @@ export function supportedFacts(text: string, learned: Learned, previous: Profile
   for (const f of learned.facts) {
     if (sensitive.test(f.fact_text) || sensitive.test(f.memory_key)) continue;
     if (f.category === 'budget' && money == null) continue;
+    if (
+      !preference &&
+      /prefer(?:s|red|ence)?|wants? to study in/i.test(f.fact_text) &&
+      f.category === 'location'
+    )
+      continue;
     const terms = f.fact_text.toLowerCase().match(/[\p{Letter}\p{Number}]{3,}/gu) ?? [];
     if (
       !terms.some(

@@ -31,7 +31,7 @@ export function packHistory(chronological: HistoryTurn[], budget = ACTIVE_BUDGET
 export function needsSearch(text: string, requested = false) {
   return (
     requested ||
-    /\b(amity|bitsat|bits|vit|iit\w*|nit\w*|cuet|jee|iiit\w*|colleges?|universit(?:y|ies)|institutes?|admissions?|placement\w*|rankings?|nirf|fees?|costs?|tuition|packages?|scholarships?|aid|cut[- ]?offs?|deadlines?|latest|current|eligibility|exams?|courses?|programmes?|syllabus|accreditation|entrance|cmat|cat|neet|20[2-9]\d)\b/i.test(
+    /\b(germany|amity|bitsat|bits|vit|iit\w*|nit\w*|cuet|jee|iiit\w*|colleges?|universit(?:y|ies)|institutes?|admissions?|placement\w*|rankings?|nirf|fees?|costs?|tuition|packages?|scholarships?|aid|cut[- ]?offs?|deadlines?|latest|current|eligibility|exams?|courses?|programmes?|syllabus|accreditation|entrance|cmat|cat|neet|20[2-9]\d)\b/i.test(
       text,
     )
   );

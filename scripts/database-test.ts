@@ -77,14 +77,12 @@ async function verify() {
     .single();
   assert.equal(answer?.warning, first.p_answer.warning);
   assert.deepEqual(answer?.followups, first.p_answer.followups);
-  const tool = await db
-    .from('saved_student_tools')
-    .insert({
-      user_id: a.uid,
-      label: 'Sample',
-      tool_type: 'fee_calculator',
-      payload: { type: 'fee_calculator', defaults: {} },
-    });
+  const tool = await db.from('saved_student_tools').insert({
+    user_id: a.uid,
+    label: 'Sample',
+    tool_type: 'fee_calculator',
+    payload: { type: 'fee_calculator', defaults: {} },
+  });
   assert.equal(tool.error, null);
   for (const table of [
     'chat_messages',

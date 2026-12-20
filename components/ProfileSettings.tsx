@@ -1,9 +1,10 @@
 'use client';
 import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowRight, Check, Mail, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Check, Pencil, Plus, Trash2, X } from 'lucide-react';
 import type { Memory, Page, Profile } from '@/lib/types';
-import { api, client, messageOf } from '@/lib/client';
+import { api, messageOf } from '@/lib/client';
 import { profileSchema } from '@/lib/validation';
+import AccountPanel from './AccountPanel';
 import { Dialog } from './Dialog';
 import { Switch } from './widgets/FeeCalculatorWidget';
 
@@ -21,11 +22,15 @@ const split = (s: string) => [
 export default function ProfileSettings({
   profile,
   initial,
+  hasGuestData,
+  callbackNotice,
   onClose,
   onSave,
 }: {
   profile: Profile;
   initial: Tab;
+  hasGuestData: boolean;
+  callbackNotice?: string;
   onClose: () => void;
   onSave: Update;
 }) {
@@ -258,7 +263,7 @@ export default function ProfileSettings({
         </form>
       )}
       {tab === 'memory' && <MemorySettings enabled={profile.auto_memory_enabled} onSave={onSave} />}
-      {tab === 'account' && <Account />}
+      {tab === 'account' && <AccountPanel hasGuestData={hasGuestData} callbackNotice={callbackNotice} />}
     </Dialog>
   );
 }
@@ -417,99 +422,6 @@ function MemorySettings({ enabled, onSave }: { enabled: boolean; onSave: Update 
         Editing or deleting a memory also clears past-chat summaries. You can update matching profile
         fields separately in Student profile.
       </p>
-    </section>
-  );
-}
-
-function Account() {
-  const [email, setEmail] = useState(''),
-    [linked, setLinked] = useState(''),
-    [notice, setNotice] = useState(''),
-    [busy, setBusy] = useState(false);
-  useEffect(() => {
-    client()
-      .auth.getSession()
-      .then(({ data }) => setLinked(data.session?.user.email ?? ''));
-  }, []);
-  async function connect(existing: boolean) {
-    if (!email || busy) return;
-    setBusy(true);
-    setNotice('');
-    try {
-      const auth = client().auth;
-      const { error } = existing
-        ? await auth.signInWithOtp({
-            email,
-            options: { shouldCreateUser: false, emailRedirectTo: location.origin },
-          })
-        : await auth.updateUser({ email }, { emailRedirectTo: location.origin });
-      if (error) throw new Error('Couldn’t send a link. Check the address and try again later.');
-      setNotice('Check your inbox. Open the confirmation link in this browser.');
-    } catch (e) {
-      setNotice(messageOf(e));
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <section className="account">
-      <h3>{linked ? 'Connected account' : 'Keep access to your chats'}</h3>
-      {linked ? (
-        <>
-          <p>{linked}</p>
-          <button
-            className="quiet-btn"
-            onClick={async () => {
-              await client().auth.signOut({ scope: 'local' });
-              location.reload();
-            }}
-          >
-            Sign out on this device
-          </button>
-        </>
-      ) : (
-        <>
-          <p className="help">
-            This session belongs to this browser. Link an email before clearing site data to keep access
-            on another device.
-          </p>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              void connect(false);
-            }}
-          >
-            <label>
-              Email address
-              <input
-                type="email"
-                required
-                placeholder="you@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </label>
-            <button type="submit" disabled={busy} className="primary-btn">
-              <Mail size={16} />
-              Link email
-            </button>
-          </form>
-          <p className="help">
-            Already linked an account? Signing in replaces this browser’s guest session. Guest chats
-            won’t be merged.
-          </p>
-          <button
-            type="button"
-            disabled={busy || !email}
-            className="text-btn"
-            onClick={() => connect(true)}
-          >
-            Send sign-in link
-            <ArrowRight size={16} />
-          </button>
-          {notice && <p role="status">{notice}</p>}
-        </>
-      )}
     </section>
   );
 }

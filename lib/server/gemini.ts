@@ -41,6 +41,7 @@ function urlSafe(url: string) {
 const primary = () => process.env.GEMINI_MODEL || 'gemini-4-hydrogen';
 const secondary = () => process.env.GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash-lite';
 let searchCooldown = 0;
+let primaryCooldown = 0;
 
 // Both configured models have 1,048,576 input tokens. Use real provider
 // token counts for long/multilingual transcripts when available.
@@ -122,7 +123,9 @@ export async function generate(opts: GenerateOptions) {
       role: 'user',
       parts: [...fallback.parts, ...opts.files, { text: opts.text }],
     };
-    const attempts = useSearch ? models : [...models, models.at(-1)!];
+    const available =
+      !useSearch && models.length > 1 && Date.now() < primaryCooldown ? models.slice(1) : models;
+    const attempts = useSearch ? available : [...available, available.at(-1)!];
     for (let attempt = 0; attempt < attempts.length; attempt++) {
       const model = attempts[attempt];
       if (attempt > 0) {
@@ -138,13 +141,25 @@ export async function generate(opts: GenerateOptions) {
         reason: string | undefined,
         cached = 0,
         promptTokens = 0;
+      // Bound the wait for a busy primary. Once a real token arrives,
+      // finish that same stream to avoid mixing answers from two models.
+      const opening = new AbortController();
+      const firstTokenMs = long
+        ? 48000
+        : model === primary() && models.length > 1
+          ? 14000
+          : useSearch
+            ? 23000
+            : 55000;
+      const timer = setTimeout(() => opening.abort(), firstTokenMs);
+      const attemptSignal = AbortSignal.any([signal, opening.signal]);
       try {
         const stream = await ai.models.generateContentStream({
           model,
           contents: [...contents, latest],
           config: {
             systemInstruction,
-            abortSignal: signal,
+            abortSignal: attemptSignal,
             maxOutputTokens: 8192,
             ...(useSearch ? { tools: [{ googleSearch: {} }] } : {}),
           },
@@ -170,6 +185,7 @@ export async function generate(opts: GenerateOptions) {
             .map((p) => p.text)
             .join('');
           if (!text) continue;
+          clearTimeout(timer);
           raw += text;
           if (raw.length > 90000)
             throw new ApiError(
@@ -218,7 +234,9 @@ export async function generate(opts: GenerateOptions) {
         };
       } catch (e) {
         signal.throwIfAborted();
-        const status = errorStatus(e);
+        const status = opening.signal.aborted ? 408 : errorStatus(e);
+        if (!useSearch && model === primary() && !raw && [408, 429, 503].includes(status))
+          primaryCooldown = Date.now() + 30_000;
         if (
           raw ||
           e instanceof ApiError ||
@@ -227,6 +245,8 @@ export async function generate(opts: GenerateOptions) {
         )
           throw e;
         lastError = e;
+      } finally {
+        clearTimeout(timer);
       }
     }
     if (useSearch && errorStatus(lastError) === 429) searchCooldown = Date.now() + 120_000;
