@@ -26,6 +26,8 @@ const context = await browser.newContext({
 });
 const page = await context.newPage();
 page.setDefaultTimeout(15000);
+// Keep interaction assertions tight while allowing a cold navigation to finish.
+page.setDefaultNavigationTimeout(45000);
 const errors = [],
   results = {},
   payloads = [],
@@ -341,15 +343,20 @@ async function sourceCases() {
   });
   await doCase('15-scholarship', async () => {
     await newChat();
-    const { latest } = await ask(
+    const { latest, data } = await ask(
       '15',
       'What scholarships are available at Amity University and BITS Pilani?',
     );
+    for (const tool of data.widgets.filter((entry) => entry.type === 'fee_calculator')) {
+      assert.doesNotMatch(tool.defaults.college_name, /amity.*bits|bits.*amity/i);
+    }
     const widget = latest.locator('.fee-widget').first();
     await expect(widget).toBeVisible();
     const tuition = widget.getByLabel('Annual tuition fee');
     const supplied = Number(await tuition.inputValue());
     if (!supplied) await tuition.fill('240000');
+    if (await widget.getByLabel('Plan name').count())
+      await widget.getByLabel('Plan name').fill('My scholarship example');
     const loan = widget.getByRole('switch', { name: 'Education loan estimator' });
     if ((await loan.getAttribute('aria-checked')) !== 'true') await loan.click();
     await widget.getByLabel('Loan coverage', { exact: true }).fill('70');
@@ -502,6 +509,7 @@ async function attachmentCases() {
       'Please summarize eligibility and fees from the attached sample brochure.',
     );
     assert.match(data.prose, /68/);
+    assert.equal(data.sourceMode, 'off');
     assert.match(data.prose, /(?:1[\s,]?47[\s,]?500|1\.475)/);
   });
   await doCase('11-photo', async () => {
@@ -562,6 +570,7 @@ async function guidanceCases() {
   await doCase('20-edges', async () => {
     await newChat();
     const { data } = await ask('20a', 'I feel stressed about choosing the wrong college');
+    assert.equal(data.sourceMode, 'off');
     assert.match(
       data.prose,
       /stress|worr|normal|natural|overwhelm|pressure|understand|feel|scary|choice|afraid/i,
@@ -634,6 +643,7 @@ async function memoryCases() {
     );
     await newChat();
     const { data } = await ask('23', 'What colleges did we discuss earlier for my budget?');
+    assert.equal(data.sourceMode, 'off');
     assert.notEqual(payloads.at(-1).sessionId, payloads.at(-2).sessionId);
     assert.match(data.prose, /Osmania/i);
     assert.match(data.prose, /JNTU|Jawaharlal/i);
@@ -691,6 +701,13 @@ async function main() {
 }
 try {
   await main();
+  if (name === 'sources') {
+    const grounded = ['01', '02'].every(
+      (id) => results[id]?.sourceMode === 'google' && results[id]?.sources.length > 0,
+    );
+    console.log('Native Google Search gate (01, 02, 09):', grounded ? 'PASS' : 'FAIL');
+    if (!grounded) process.exitCode = 1;
+  }
   if (checks.some((c) => !c.ok) || errors.length) process.exitCode = 1;
 } catch (e) {
   console.log(

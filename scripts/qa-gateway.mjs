@@ -84,6 +84,7 @@ function fixture(body) {
       type: 'fee_calculator',
       title: 'Fees',
       defaults: {
+        college_name: /mixed estimate/i.test(text) ? 'Sample North / Sample South' : '',
         annual_tuition_inr: 200000,
         duration_years: 4,
         annual_hostel_inr: 90000,

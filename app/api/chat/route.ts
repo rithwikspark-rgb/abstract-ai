@@ -24,7 +24,7 @@ export const POST = route(async (req, identity) => {
   const text = input.text || 'Please explain the attached material and summarise its important details.';
   const questionTokens = estimateTokens(text, files.tokens);
   const { active, version, runtime } = await contextFor(identity, input, questionTokens);
-  const search = needsSearch(text, input.webSearch);
+  const search = needsSearch(text, input.webSearch, files.parts.length > 0);
   const cancel = new AbortController();
   const signal = AbortSignal.any([req.signal, cancel.signal, AbortSignal.timeout(168000)]);
   const stream = new ReadableStream<Uint8Array>({

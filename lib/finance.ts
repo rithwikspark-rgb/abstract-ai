@@ -20,6 +20,29 @@ export const defaultEstimate: Estimate = {
   loan_tenure_years: 7,
   loan_enabled: false,
 };
+
+// One cost model can only represent one campus. A model may combine two
+// schools in the same title even when asked for separate scholarship terms.
+export function isCombinedCollege(name: string) {
+  if (/[/|]|\b(?:vs\.?|versus)\s|\s+or\s+/i.test(name)) return true;
+  const schools = name.split(/\s+(?:and|&)\s+/i);
+  const school =
+    /\b(amity|bits|vit|iit\w*|nit\w*|iiit\w*|college|university|institute|school|academy|campus)\b/i;
+  return schools.filter((part) => school.test(part)).length > 1;
+}
+
+export function forOneCollege(estimate: Estimate): Estimate {
+  if (!isCombinedCollege(estimate.college_name)) return estimate;
+  // Remove every ambiguous amount, even when rendering older chat history.
+  return {
+    ...defaultEstimate,
+    annual_tuition_inr: 0,
+    annual_hostel_inr: 0,
+    include_hostel: false,
+    expected_starting_salary_lpa: 0,
+    loan_enabled: estimate.loan_enabled,
+  };
+}
 export function calculate(e: Estimate) {
   const tuition = e.annual_tuition_inr * e.duration_years;
   const saved = (tuition * e.scholarship_percent) / 100;

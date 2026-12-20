@@ -388,6 +388,7 @@ export default function Advisor({ account }: { account: Account }) {
     }
   }
   const openProfile = () => {
+    if (!initialized) return;
     closeSmall();
     openSettings('profile');
   };
@@ -403,6 +404,7 @@ export default function Advisor({ account }: { account: Account }) {
       <Sidebar
         visible={sidebar}
         close={closeSidebar}
+        profileLoading={!initialized}
         profileReady={profile.onboarding_complete || !!profile.target_degree}
         name={account.name}
         onNew={() => {

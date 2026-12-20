@@ -116,7 +116,7 @@ export default function Welcome({
           ) : (
             <>
               <span>Want more personal recommendations?</span>
-              <button onClick={onProfile}>
+              <button onClick={onProfile} disabled={disabled}>
                 Set up your profile
                 <ArrowRight size={14} />
               </button>

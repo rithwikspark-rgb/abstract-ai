@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { zipSync, strToU8 } from 'fflate';
-import { calculate, defaultEstimate, period, rupees } from '../lib/finance';
+import { calculate, defaultEstimate, period, rupees, forOneCollege } from '../lib/finance';
 import { packHistory, estimateTokens, needsSearch, ACTIVE_BUDGET } from '../lib/context';
 import { parseAbstractResponse, visiblePrefix } from '../lib/parseAbstractResponse';
 import { abstractSystemPrompt } from '../lib/prompts/abstractSystemPrompt';
@@ -113,6 +113,34 @@ test('Widget shape is bounded and malformed output cannot crash a calculator', (
   );
   assert.equal(result.widgets.length, 2);
 });
+test('Mixed college estimates discard shared numbers while one college keeps its inputs', () => {
+  for (const college_name of [
+    'Amity University / BITS Pilani',
+    'Amity vs. BITS',
+    'VIT and BITS Pilani',
+  ]) {
+    const mixed = { ...defaultEstimate, college_name, scholarship_percent: 70 };
+    const parsed = parseAbstractResponse(
+      fence('widgets', [{ type: 'fee_calculator', title: college_name, defaults: mixed }]),
+    );
+    const item = parsed.widgets[0];
+    assert.ok(item.type === 'fee_calculator');
+    assert.equal(item.defaults.college_name, '');
+    assert.equal(item.defaults.annual_tuition_inr + item.defaults.annual_hostel_inr, 0);
+    assert.equal(item.defaults.expected_starting_salary_lpa, 0);
+    assert.equal(item.defaults.scholarship_percent, 0);
+    assert.doesNotMatch(item.title, /Amity|BITS/);
+    assert.deepEqual(item.defaults, forOneCollege(mixed));
+  }
+  for (const name of [
+    'School of Arts and Sciences',
+    'BITS Pilani',
+    'Indian Institute of Science Education and Research',
+  ]) {
+    const single = { ...defaultEstimate, college_name: name };
+    assert.equal(forOneCollege(single), single);
+  }
+});
 test('No off-mode profile, memory, past-chat, or summary injection', () => {
   const args = {
     search: true,
@@ -131,6 +159,10 @@ test('No off-mode profile, memory, past-chat, or summary injection', () => {
   };
   for (const mode of ['temporary', 'general'] as const) {
     const prompt = abstractSystemPrompt({ ...args, mode });
+    assert.match(
+      prompt,
+      mode === 'general' ? /still saves this conversation/ : /does not save it in history/,
+    );
     assert.doesNotMatch(
       prompt,
       /Secret course|Private name|Earlier budget|Learning 0|Past title|Previous chat|```abstract-memory-updates/,
@@ -222,6 +254,16 @@ test('Grounding detects named schools, fees and current questions', () => {
     assert.equal(needsSearch(q), true);
   assert.equal(needsSearch('hi', true), true);
   assert.equal(needsSearch('hello'), false);
+});
+test('Only query external sources when private context alone cannot answer the question', () => {
+  const brochure = 'Summarize eligibility and fees from the attached brochure.';
+  assert.equal(needsSearch(brochure, false, true), false);
+  assert.equal(needsSearch(brochure, true, true), true);
+  assert.equal(needsSearch(brochure + ' Verify the latest fees.', false, true), true);
+  assert.equal(needsSearch('I feel stressed about choosing the wrong college'), false);
+  assert.equal(needsSearch('I feel nervous about BITSAT 2027 deadlines'), true);
+  assert.equal(needsSearch('What colleges did we discuss earlier for my budget?'), false);
+  assert.equal(needsSearch('What colleges did we discuss? Please check their fees.'), true);
 });
 test('Memory uses explicit values only and never copies model settings or third-party budgets', () => {
   const learned = parseAbstractResponse(raw, '', true).learned;

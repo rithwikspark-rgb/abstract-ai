@@ -35,6 +35,7 @@ async function signUp(page: Page, name = 'Demo Student') {
   await page.getByLabel('Password', { exact: true }).fill(password);
   await button(page, 'Sign up with email').click();
   await expect(input(page)).toBeEnabled();
+  await expect(button(page, 'Temporary chat')).toBeEnabled();
   return { email, password };
 }
 async function logout(page: Page) {
@@ -99,6 +100,23 @@ test('Compare, recalculate, save, follow up, reload and switch modes', async ({ 
   await page.reload();
   await expect(input(page)).toBeEnabled();
   await expect(page.locator('aside')).not.toContainText('notebook');
+});
+test('A calculator never assigns the same fee to two different colleges', async ({ page }) => {
+  await signUp(page);
+  const answer = await ask(page, 'Scholarship example with a mixed estimate', true);
+  const tool = answer.locator('.fee-widget');
+  await expect(tool.getByLabel('Annual tuition fee')).toHaveValue('');
+  await expect(tool).toContainText('one college’s offer');
+  await expect(tool).not.toContainText('Sample North / Sample South');
+  await tool.getByLabel('Plan name').fill('North scholarship');
+  await tool.getByLabel('Annual tuition fee').fill('240000');
+  await tool.getByLabel('Scholarship', { exact: true }).fill('50');
+  await expect(tool.getByTestId('cost')).toHaveText('₹4,80,000');
+  await expect(tool.getByTestId('savings')).toHaveText('₹4,80,000');
+  await tool.getByText('Save estimate').click();
+  await expect(tool.locator('.tool-save')).toHaveText('Saved');
+  await button(page, 'Saved tools').click();
+  await expect(page.getByRole('dialog')).toContainText('North scholarship');
 });
 test('Auto-profile, editing memory and forgetting it', async ({ page }) => {
   await signUp(page);
@@ -273,7 +291,7 @@ test('Signing out in one tab closes a second tab’s workspace', async ({ page, 
   await expect(button(second, 'Get started')).toBeEnabled();
   await expect(input(second)).toHaveCount(0);
 });
-test('A transient profile read is retried safely before the workspace opens', async ({ page }) => {
+test('A transient profile read is retried before editing the profile', async ({ page }) => {
   let attempts = 0;
   await page.route('**/api/profile', async (route) => {
     if (route.request().method() === 'GET' && ++attempts === 1) return route.abort('connectionreset');
@@ -281,5 +299,34 @@ test('A transient profile read is retried safely before the workspace opens', as
   });
   await signUp(page, 'Demo Learner');
   expect(attempts).toBeGreaterThanOrEqual(2);
+  await expect(button(page, 'Profile settings')).toBeEnabled();
   await expect(page.locator('.sidebar-bottom strong')).toHaveText('Demo Learner');
+});
+
+test('A delayed profile read keeps the editor closed until the correct details arrive', async ({
+  page,
+}) => {
+  await signUp(page);
+  await button(page, 'Profile settings').click();
+  await page.getByLabel('Current city').fill('Chennai');
+  await button(page, 'Save profile').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  let release = () => {};
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/api/profile', async (route) => {
+    await pending;
+    await route.continue();
+  });
+  await page.reload();
+  try {
+    await expect(button(page, 'Profile settings')).toBeDisabled();
+    await expect(page.locator('.sidebar-bottom')).toContainText('Loading profile');
+    await expect(input(page)).toBeEditable();
+  } finally {
+    release();
+  }
+  await button(page, 'Profile settings').click();
+  await expect(page.getByLabel('Current city')).toHaveValue('Chennai');
 });

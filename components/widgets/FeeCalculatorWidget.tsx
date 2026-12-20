@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { Calculator, ChevronDown, RotateCcw } from 'lucide-react';
-import { calculate, defaultEstimate, period, rupees } from '@/lib/finance';
+import { calculate, defaultEstimate, forOneCollege, period, rupees } from '@/lib/finance';
 import type { Estimate, ToolProps } from '@/lib/types';
 import { SaveButton } from './SaveButton';
 
@@ -112,12 +112,13 @@ export default function FeeCalculatorWidget({
   onSave,
   compact = false,
 }: { initial?: Estimate; compact?: boolean } & ToolProps) {
-  const [values, set] = useState(initial);
+  const seed = forOneCollege(initial);
+  const [values, set] = useState(seed);
   function change<K extends keyof Estimate>(key: K, value: Estimate[K]) {
     set((prev) => ({ ...prev, [key]: value }));
   }
   const { cost, emi, months, saved, principal, interest } = calculate(values);
-  const name = values.college_name || values.course_name;
+  const name = seed.college_name || seed.course_name;
   return (
     <section
       className={`widget fee-widget ${compact ? 'without-frame' : ''}`}
@@ -133,12 +134,30 @@ export default function FeeCalculatorWidget({
           className="icon-btn"
           aria-label="Reset estimate"
           title="Reset estimate"
-          onClick={() => set(initial)}
+          onClick={() => set(seed)}
         >
           <RotateCcw size={16} />
         </button>
       </div>
-      {values.college_name && values.course_name && <p className="widget-note">{values.course_name}</p>}
+      <p className="widget-note">
+        {seed.college_name && seed.course_name && <>{seed.course_name} · </>}
+        {seed.annual_tuition_inr === 0
+          ? 'Enter the fees from one college’s offer to start your estimate.'
+          : seed.college_name
+            ? 'Check the starting figures against your campus and offer. A scholarship here is an example.'
+            : 'Example amounts for planning. Replace them with the fees from one college’s offer.'}
+      </p>
+      {!seed.college_name && (
+        <label className="plan-name">
+          Plan name (optional)
+          <input
+            maxLength={160}
+            placeholder="College and course"
+            value={values.college_name}
+            onChange={(e) => change('college_name', e.currentTarget.value)}
+          />
+        </label>
+      )}
       <div className="widget-grid">
         <NumberField
           label="Annual tuition fee"
@@ -252,7 +271,9 @@ export default function FeeCalculatorWidget({
         )}
         <div>
           <span>Payback period</span>
-          <strong data-testid="payback">{period(months)}</strong>
+          <strong data-testid="payback">
+            {!values.annual_tuition_inr && !cost ? 'Add costs' : period(months)}
+          </strong>
         </div>
       </div>
       <p className="widget-note">

@@ -28,9 +28,39 @@ export function packHistory(chronological: HistoryTurn[], budget = ACTIVE_BUDGET
     tokens -= costOf(chronological[start++]);
   return { history: chronological.slice(start), tokens, trimmed: start > 0 };
 }
-export function needsSearch(text: string, requested = false) {
+export function needsSearch(text: string, requested = false, hasFiles = false) {
+  if (requested) return true;
+  // A request to read a document, recall a chat or talk through anxiety
+  // doesn't require external information just because it mentions college.
+  const current =
+    /\b(current|latest|updated|today|online|official|verify|fact.check|web|search|look up)\b/i.test(
+      text,
+    );
+  if (!current) {
+    if (
+      hasFiles &&
+      /\b(attached|attachment|this (?:file|photo|image|document|brochure|pdf|chart)|from the (?:file|photo|image|document|brochure|pdf|chart))\b/i.test(
+        text,
+      )
+    )
+      return false;
+    if (
+      /\b(did we (?:discuss|talk about|compare)|do you remember|previous chat|earlier in (?:the|this) chat)\b/i.test(
+        text,
+      ) &&
+      !/\b(check|validate|compare (?:the|their))\b/i.test(text)
+    )
+      return false;
+    if (
+      /\b(stressed|worried|anxious|overwhelmed|nervous)\b/i.test(text) &&
+      !/\b(admission\w*|fees?|costs?|deadlines?|scholarships?|eligibility|exams?|cut.?offs?|rankings?|20\d\d)\b/i.test(
+        text,
+      )
+    )
+      return false;
+  }
   return (
-    requested ||
+    current ||
     /\b(?:jntuh|osmania|gate)\b/i.test(text) ||
     /\b(germany|amity|bitsat|bits|vit|iit\w*|nit\w*|cuet|jee|iiit\w*|colleges?|universit(?:y|ies)|institutes?|admissions?|placement\w*|rankings?|nirf|fees?|costs?|tuition|packages?|scholarships?|aid|cut[- ]?offs?|deadlines?|latest|current|eligibility|exams?|courses?|programmes?|syllabus|accreditation|entrance|cmat|cat|neet|20[2-9]\d)\b/i.test(
       text,

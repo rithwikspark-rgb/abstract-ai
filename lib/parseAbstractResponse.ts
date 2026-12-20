@@ -1,4 +1,5 @@
 import { memorySchema, patchSchema, widgetSchema } from './validation';
+import { forOneCollege } from './finance';
 import type { Memory, Profile, Widget } from './types';
 
 export type Learned = {
@@ -79,8 +80,15 @@ export function parseAbstractResponse(raw: string, question = '', allowLearning 
         if (
           parsed.success &&
           new TextEncoder().encode(JSON.stringify([...widgets, parsed.data])).length < 29000
-        )
-          widgets.push(parsed.data);
+        ) {
+          const item = parsed.data;
+          if (item.type === 'fee_calculator') {
+            const defaults = forOneCollege(item.defaults);
+            if (defaults !== item.defaults) item.title = 'Fee & ROI calculator';
+            item.defaults = defaults;
+          }
+          widgets.push(item);
+        }
       }
     }
     if (key === 'followups' && Array.isArray(data)) {

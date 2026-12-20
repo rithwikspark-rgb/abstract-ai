@@ -334,6 +334,12 @@
 .fee-widget .widget-head + .widget-note {
   margin: -14px 0 16px;
 }
+.fee-widget .plan-name {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
 .sort {
   display: flex;
   align-items: center;

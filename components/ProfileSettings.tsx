@@ -34,6 +34,9 @@ export default function ProfileSettings({
   onSave: Update;
 }) {
   const [tab, setTab] = useState<Tab>(initial);
+  // The profile may update in the background while this form is open.
+  // Only submit differences relative to what the student started editing.
+  const [original] = useState(profile);
   const [student, setStudent] = useState(profile);
   const [interests, changeInterests] = useState(student.interests.join(', '));
   const [locations, changeLocations] = useState(student.preferred_locations.join(', '));
@@ -91,7 +94,7 @@ export default function ProfileSettings({
         Object.entries(result.data).filter(
           ([k, v]) =>
             !['auto_memory_enabled', 'personalized_mode'].includes(k) &&
-            JSON.stringify(profile[k as keyof Profile]) !== JSON.stringify(v),
+            JSON.stringify(original[k as keyof Profile]) !== JSON.stringify(v),
         ),
       );
       if (Object.keys(patch).length) await onSave(patch);

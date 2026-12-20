@@ -32,6 +32,7 @@ interface SidebarProps {
   history: Session[];
   current?: string;
   busy: boolean;
+  profileLoading: boolean;
   profileReady: boolean;
   temporary: boolean;
   name?: string | null;
@@ -65,6 +66,7 @@ export default function Sidebar({
   history,
   current,
   busy,
+  profileLoading,
   profileReady,
   temporary,
   name,
@@ -260,7 +262,7 @@ export default function Sidebar({
           title={temporary ? 'Leave temporary chat to view your profile' : name || 'Profile settings'}
           aria-label="Profile settings"
           onClick={onProfile}
-          disabled={temporary}
+          disabled={temporary || profileLoading}
         >
           <span className="avatar" aria-hidden="true">
             {temporary ? <UserRound size={19} /> : initials}
@@ -270,9 +272,11 @@ export default function Sidebar({
             <small>
               {temporary
                 ? 'Personalisation off'
-                : profileReady
-                  ? 'Profile settings'
-                  : 'Set up your profile'}
+                : profileLoading
+                  ? 'Loading profile…'
+                  : profileReady
+                    ? 'Profile settings'
+                    : 'Set up your profile'}
             </small>
           </span>
           <Settings2 size={18} />
