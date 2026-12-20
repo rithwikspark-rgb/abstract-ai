@@ -8,13 +8,45 @@ const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 async function enroll() {
   const db = createClient(url!, key!, { auth: { autoRefreshToken: false, persistSession: false } });
-  const { data, error } = await db.auth.signInAnonymously();
+  const { data, error } = await db.auth.signUp({
+    email: 'student-' + randomUUID() + '@example.com',
+    password: randomUUID() + 'Aa1!',
+    options: { data: { full_name: 'Sample Student' } },
+  });
   assert.equal(error, null);
-  assert.ok(data.user?.is_anonymous);
+  assert.ok(data.user && data.session && data.user.is_anonymous === false);
   return { db, uid: data.user.id };
 }
 async function verify() {
   assert.ok(key && url && /^http:\/\/127\.0\.0\.1:\d+$/.test(url), 'Run only on local Supabase');
+  const guest = createClient(url!, key!, { auth: { autoRefreshToken: false, persistSession: false } });
+  const sessionGuest = await guest.auth.signInAnonymously();
+  assert.ok(sessionGuest.data.user?.is_anonymous);
+  for (const table of [
+    'user_profiles',
+    'chat_sessions',
+    'saved_student_tools',
+    'user_memories',
+    'chat_messages',
+  ]) {
+    const { data, error } = await guest.from(table).select('user_id');
+    assert.equal(error, null);
+    assert.deepEqual(data, []);
+  }
+  const blocked = await guest
+    .from('chat_sessions')
+    .insert({ user_id: sessionGuest.data.user.id, title: 'No guest access' });
+  assert.equal(blocked.error?.code, '42501');
+  if (process.env.QA_URL === 'http://127.0.0.1:3100') {
+    for (const endpoint of ['profile', 'sessions', 'tools', 'memories', 'chat']) {
+      const response: Response = await fetch(process.env.QA_URL + '/api/' + endpoint, {
+        method: endpoint === 'chat' ? 'POST' : 'GET',
+        redirect: 'error',
+        headers: { authorization: 'Bearer ' + sessionGuest.data.session!.access_token },
+      });
+      assert.equal(response.status, 401);
+    }
+  }
   const [a, b] = await Promise.all([enroll(), enroll()]);
   assert.notEqual(a.uid, b.uid);
   const db = a.db;
@@ -151,7 +183,7 @@ async function verify() {
   assert.equal((await db.from('chat_sessions').delete().eq('id', session)).error, null);
   assert.equal((await db.from('chat_messages').select()).data?.length, 0);
   console.log(
-    'Passed real anonymous bootstrap, five-table RLS isolation, replay, counters, source notices, version checks, concurrent save, 216-message context, summary and deletion checks.',
+    'Passed account signup, guest exclusion, five-table RLS isolation, replay, counters, source notices, version checks, concurrent save, 216-message context, summary and deletion checks.',
   );
 }
 verify().catch((e) => {

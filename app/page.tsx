@@ -1,5 +1,5 @@
-import Advisor from '@/components/Advisor';
+import Entry from '@/components/Entry';
 
 export default function Home() {
-  return <Advisor />;
+  return <Entry />;
 }

@@ -284,21 +284,6 @@
   text-align: center;
   margin-block: 10px;
 }
-.account form {
-  display: flex;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin: 15px 0 20px;
-}
-.account label {
-  flex: 1;
-  min-width: 185px;
-}
-.account > p[role='status'] {
-  margin-top: 12px;
-  color: var(--accent);
-}
 .saved-title {
   text-align: left;
 }
@@ -475,6 +460,27 @@
 }
 .college dd.chips {
   margin-top: 4px;
+  align-content: start;
+  align-items: start;
+}
+/* Keep all six label/value pairs aligned even if a course or exam list
+   wraps to several lines. On mobile each snap card keeps its natural flow. */
+@supports (grid-template-rows: subgrid) {
+  @media (min-width: 661px) {
+    .comparison-grid .college,
+    .comparison-grid .college dl {
+      display: grid;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+      min-width: 0;
+    }
+    .comparison-grid .college {
+      grid-row: span 14;
+    }
+    .comparison-grid .college dl {
+      grid-row: span 12;
+    }
+  }
 }
 .calc-link {
   margin-top: auto;
@@ -644,27 +650,40 @@
   }
 }
 
-.sidebar-bottom .account-link {
-  justify-content: center;
-  border: 1px solid #4c5672;
-  gap: 9px;
-  padding: 10px;
-  margin-bottom: 9px;
-  font-size: 13.5px;
-  font-weight: 560;
-  color: #f5f5ff;
-  background-color: #242e4c;
+.avatar {
+  font-weight: 690;
+  font-size: 14px;
 }
-.sidebar-bottom .account-link:hover:not(:disabled) {
-  background-color: #323c5a;
-  border-color: #818bb2;
+.profile-person {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 18px 0 12px;
+}
+.profile-person .avatar {
+  flex: none;
+  color: var(--accent);
+  background: var(--swatch);
+  height: 44px;
+  width: 44px;
+  font-size: 16px;
+}
+.profile-person strong {
+  display: block;
+  font-size: 18px;
+  letter-spacing: -0.5px;
+  overflow-wrap: anywhere;
+}
+.profile-person small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
 }
 .account h3 {
   font-weight: 650;
   font-size: 18px;
   letter-spacing: -0.35px;
 }
-.account-actions,
 .account-connected {
   display: flex;
   align-items: center;
@@ -712,23 +731,6 @@
   color: var(--muted);
   font-size: 13px;
   line-height: 1.6;
-}
-.email-account {
-  margin-top: 21px;
-  padding-top: 17px;
-  border-top: 1px solid var(--line);
-}
-.email-account summary {
-  cursor: pointer;
-  font-size: 14px;
-  color: var(--accent);
-  font-weight: 610;
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-.email-account summary:hover {
-  text-decoration: underline;
 }
 .privacy-page {
   height: 100%;
@@ -788,10 +790,6 @@
   font-weight: 600;
 }
 @media (max-width: 565px) {
-  .account-actions {
-    align-items: stretch;
-    flex-direction: column;
-  }
   .google-button {
     width: 100%;
   }

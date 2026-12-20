@@ -5,6 +5,7 @@ import type { Memory, Page, Profile } from '@/lib/types';
 import { api, messageOf } from '@/lib/client';
 import { profileSchema } from '@/lib/validation';
 import AccountPanel from './AccountPanel';
+import type { Account } from '@/lib/account';
 import { Dialog } from './Dialog';
 import { Switch } from './widgets/FeeCalculatorWidget';
 
@@ -22,15 +23,13 @@ const split = (s: string) => [
 export default function ProfileSettings({
   profile,
   initial,
-  hasGuestData,
-  callbackNotice,
+  account,
   onClose,
   onSave,
 }: {
   profile: Profile;
   initial: Tab;
-  hasGuestData: boolean;
-  callbackNotice?: string;
+  account: Account;
   onClose: () => void;
   onSave: Update;
 }) {
@@ -120,6 +119,15 @@ export default function ProfileSettings({
       </nav>
       {tab === 'profile' && (
         <form className="profile-form" onSubmit={submit}>
+          <div className="profile-person">
+            <span className="avatar" aria-hidden="true">
+              {account.initials}
+            </span>
+            <div>
+              <strong>{account.name}</strong>
+              <small>Student profile</small>
+            </div>
+          </div>
           <p className="help">
             Share as much as you like for more relevant suggestions. Use example details in this demo.
             Leave out names, contact details and private documents.
@@ -263,7 +271,7 @@ export default function ProfileSettings({
         </form>
       )}
       {tab === 'memory' && <MemorySettings enabled={profile.auto_memory_enabled} onSave={onSave} />}
-      {tab === 'account' && <AccountPanel hasGuestData={hasGuestData} callbackNotice={callbackNotice} />}
+      {tab === 'account' && <AccountPanel account={account} />}
     </Dialog>
   );
 }

@@ -19,6 +19,7 @@ export default function CollegeComparisonCard({
   onCalculate: (e: Estimate) => void;
 } & ToolProps) {
   const [sort, setSort] = useState('original');
+  const hasMatch = personalized && widget.colleges.some((c) => c.profile_match_score != null);
   const ordered = widget.colleges.slice().sort((a, b) => {
     if (sort === 'fees') return (a.annual_tuition_inr ?? Infinity) - (b.annual_tuition_inr ?? Infinity);
     if (sort === 'salary') return (b.avg_package_lpa ?? -1) - (a.avg_package_lpa ?? -1);
@@ -50,32 +51,34 @@ export default function CollegeComparisonCard({
       <div className="comparison-grid" style={{ '--number': ordered.length } as React.CSSProperties}>
         {ordered.map((c) => (
           <article className="college" key={c.name + '-' + c.location}>
-            <div className="college-name">
-              <GraduationCap size={21} />
-              <h4>{c.name}</h4>
-            </div>
-            {c.location && (
-              <span className="location">
-                <MapPin size={13} />
-                {c.location}
-              </span>
-            )}
-            <div className="chips">
-              {c.ranking && <span>{c.ranking}</span>}
-              {c.verdict_tag && <span className="verdict">{c.verdict_tag}</span>}
-            </div>
-            {personalized && c.profile_match_score != null && (
-              <div className="match">
-                <span>
-                  Profile match <b>{Math.round(c.profile_match_score)}%</b>
-                </span>
-                <progress
-                  aria-label={c.name + ' profile match'}
-                  value={c.profile_match_score}
-                  max={100}
-                />
+            <div className="college-profile">
+              <div className="college-name">
+                <GraduationCap size={21} />
+                <h4>{c.name}</h4>
               </div>
-            )}
+              {c.location && (
+                <span className="location">
+                  <MapPin size={13} />
+                  {c.location}
+                </span>
+              )}
+              <div className="chips">
+                {c.ranking && <span>{c.ranking}</span>}
+                {c.verdict_tag && <span className="verdict">{c.verdict_tag}</span>}
+              </div>
+              {personalized && c.profile_match_score != null && (
+                <div className="match">
+                  <span>
+                    Profile match <b>{Math.round(c.profile_match_score)}%</b>
+                  </span>
+                  <progress
+                    aria-label={c.name + ' profile match'}
+                    value={c.profile_match_score}
+                    max={100}
+                  />
+                </div>
+              )}
+            </div>
             <dl>
               <dt>Best courses</dt>
               <dd className="chips">
@@ -118,7 +121,10 @@ export default function CollegeComparisonCard({
       </div>
       <p className="widget-note">
         Figures can vary by campus, year and course. Verify them with each college.
-        {personalized ? ' Match scores describe fit and don’t predict admission.' : ''}
+        {hasMatch ? ' Match scores describe fit and don’t predict admission.' : ''}
+        {personalized && !hasMatch && sort === 'fit'
+          ? ' No fit scores in this comparison. Add your course and budget to your profile and ask again.'
+          : ''}
       </p>
       <SaveButton temporary={temporary} widget={{ ...widget, colleges: ordered }} onSave={onSave} />
     </section>

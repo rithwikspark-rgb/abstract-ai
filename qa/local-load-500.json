@@ -1,34 +1,39 @@
 {
-  "observedAt": "2026-12-20T08:30:13.074Z",
-  "scope": "Two simultaneous-request waves against a local production build. Real GoTrue, PostgREST and PostgreSQL. Synthetic Gemini SSE. No hosted load.",
+  "observedAt": "2026-12-20T12:05:57.992Z",
+  "scope": "Two concurrent request waves against a local production build. Real GoTrue, PostgREST and PostgreSQL. Synthetic Gemini SSE. No hosted load.",
+  "waveRampMs": 0,
+  "preloadIcon": false,
   "identities": 500,
+  "accountType": "email",
   "postgrestPool": 15,
   "profile": {
     "requests": 500,
     "complete": 500,
+    "reusedConnections": 0,
     "statuses": {
       "200": 500
     },
-    "durationMs": 4812,
+    "durationMs": 3180,
     "latencyMs": {
-      "p50": 4713,
-      "p95": 4750,
-      "p99": 4766,
-      "max": 4772
+      "p50": 2975,
+      "p95": 3085,
+      "p99": 3100,
+      "max": 3110
     }
   },
   "chat": {
     "requests": 500,
     "complete": 500,
+    "reusedConnections": 500,
     "statuses": {
       "200": 500
     },
-    "durationMs": 7591,
+    "durationMs": 12370,
     "latencyMs": {
-      "p50": 7404,
-      "p95": 7533,
-      "p99": 7567,
-      "max": 7569
+      "p50": 12156,
+      "p95": 12325,
+      "p99": 12343,
+      "max": 12345
     }
   },
   "counts": {
@@ -39,5 +44,9 @@
     "with_chips": 500
   },
   "syntheticCalls": 500,
-  "streamPeakSinceGatewayStart": 382
+  "streamPeakSinceGatewayStart": 500,
+  "streamingSamples": 58,
+  "withAllStreamsOpen": 43,
+  "withAllStreamsOpenAndNoTransactions": 43,
+  "maxIdleInTransaction": 10
 }

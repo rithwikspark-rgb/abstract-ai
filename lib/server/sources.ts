@@ -78,6 +78,21 @@ const references: Reference[] = [
     title: 'DAAD · Cost of study',
     url: 'https://www.daad.de/en/studying-in-germany/living-in-germany/finances/',
   },
+  {
+    for: /\bgate\b|m\.?\s*tech in india/i,
+    title: 'GATE · Postgraduate opportunities',
+    url: 'https://gate2027.iitm.ac.in/opportunities',
+  },
+  {
+    for: /\bjntuh\b|jawaharlal nehru technological university hyderabad/i,
+    title: 'JNTUH Hyderabad · Undergraduate courses',
+    url: 'https://jntuhceh.ac.in/ugprogrammes',
+  },
+  {
+    for: /\bosmania\b/i,
+    title: 'Osmania · Engineering programmes',
+    url: 'https://uceou.edu/courses-offered.php',
+  },
 ];
 
 export function extractPage(html: string) {

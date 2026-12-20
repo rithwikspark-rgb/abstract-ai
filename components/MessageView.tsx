@@ -3,6 +3,7 @@
 import { memo, useState } from 'react';
 import Markdown from 'react-markdown';
 import gfm from 'remark-gfm';
+import { answerMarkdown } from '@/lib/answerMarkdown';
 import { ArrowUpRight, BookOpen, Check, Copy, FileText, Globe2, Sparkles } from 'lucide-react';
 import type { Estimate, Message, ToolProps, Widget } from '@/lib/types';
 import CollegeComparisonCard from './widgets/CollegeComparisonCard';
@@ -47,7 +48,7 @@ const RichText = memo(function RichText({ content }: { content: string }) {
           input: () => null,
         }}
       >
-        {content}
+        {answerMarkdown(content)}
       </Markdown>
     </div>
   );

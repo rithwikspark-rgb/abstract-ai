@@ -5,6 +5,7 @@ import '@fontsource-variable/newsreader/wght-italic.css';
 import './globals.css';
 import './panels.css';
 import './responsive.css';
+import './landing.css';
 
 export const metadata: Metadata = {
   title: 'Abstract AI — College advisor',

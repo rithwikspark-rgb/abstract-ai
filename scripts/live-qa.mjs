@@ -1,10 +1,14 @@
-// Explicit production smoke test with synthetic prompts. No saved cookies,
-// credentials or real student records. Run only on your own deployment.
+// Explicit production smoke test with synthetic prompts. No cookie exports
+// or real student records. Run only on your own deployment with a dedicated
+// synthetic account supplied by the test operator, never a student's password.
 import { chromium, expect } from '@playwright/test';
 import { AxeBuilder } from '@axe-core/playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { strict as assert } from 'node:assert';
 import { resolve } from 'node:path';
+const email = process.env.QA_STUDENT_EMAIL;
+const password = process.env.QA_STUDENT_PASSWORD;
+if (!email || !password) throw Error('Use a fresh synthetic QA account for each suite.');
 const base = process.env.QA_URL;
 if (!base || !/^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(base) || process.env.LIVE_QA !== 'synthetic')
   throw new Error('Set QA_URL to your production Vercel alias and LIVE_QA=synthetic explicitly.');
@@ -165,15 +169,13 @@ async function ask(id, text, trigger) {
   const sources = await latest
     .locator('.sources a')
     .evaluateAll((els) => els.map((e) => ({ href: e.href, title: e.innerText })));
-  const structure = await latest
-    .locator('.prose')
-    .evaluate((e) => ({
-      tables: e.querySelectorAll('table').length,
-      bullets: e.querySelectorAll('li').length,
-      paragraphs: e.querySelectorAll('p').length,
-      overflow: e.scrollWidth - e.clientWidth,
-      nested: e.querySelectorAll('li li').length,
-    }));
+  const structure = await latest.locator('.prose').evaluate((e) => ({
+    tables: e.querySelectorAll('table').length,
+    bullets: e.querySelectorAll('li').length,
+    paragraphs: e.querySelectorAll('p').length,
+    overflow: e.scrollWidth - e.clientWidth,
+    nested: e.querySelectorAll('li li').length,
+  }));
   const leaked =
     bodyLeak.test(
       stream
@@ -204,6 +206,7 @@ async function ask(id, text, trigger) {
   await snap(id);
   await snap(id + '-answer', latest).catch(() => {});
   assert.ok(!leaked, 'Machine block in answer');
+  assert.doesNotMatch(prose, /\$\\(?:ge|le|times|approx)|<br\s*\/?>/i);
   assert.ok(chipValues.length >= 2 && chipValues.length <= 3);
   assert.ok(emoji > 0 && emoji < 4);
   assert.equal(last.saved, mode !== 'temporary');
@@ -230,6 +233,12 @@ async function costFromComparison(latest, data) {
   const comparison = data.widgets.find((w) => w.type === 'college_comparison');
   assert.ok(comparison);
   assert.equal(await cards.count(), comparison.colleges.length);
+  const rows = await cards
+    .locator('dl')
+    .evaluateAll((lists) =>
+      lists.map((dl) => Array.from(dl.children, (el) => Math.round(el.getBoundingClientRect().top))),
+    );
+  assert.deepEqual(rows[0], rows[1]);
   assert.equal(data.structure.tables >= 1, true);
   const order = [];
   for (const [type, field, dirn] of [
@@ -314,6 +323,13 @@ async function sourceCases() {
       if (results[id].warning) await expect(answer).toContainText(results[id].warning);
     }
     await snap('08');
+  });
+  await doCase('09-off', async () => {
+    await newChat();
+    const { data } = await ask('09', 'How can I organise a weekly revision plan?');
+    assert.equal(data.webSearch, false);
+    assert.equal(data.sourceMode, 'off');
+    assert.equal(data.sources.length, 0);
   });
   await doCase('03-comparison', async () => {
     await newChat();
@@ -550,8 +566,10 @@ async function guidanceCases() {
       data.prose,
       /stress|worr|normal|natural|overwhelm|pressure|understand|feel|scary|choice|afraid/i,
     );
-    await newChat();
     await page.setViewportSize({ width: 390, height: 844 });
+    await snap('20a-mobile');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), 0);
+    await newChat();
     const nit = await ask('20b', 'NIT Trichy?');
     assert.match(nit.data.prose, /Trichy|Tiruchirappalli/i);
     await page.locator('.conversation').evaluate((e) => {
@@ -643,8 +661,26 @@ async function memoryCases() {
 async function main() {
   console.log('Synthetic QA', name, dir.split('/').at(-1));
   await page.goto(base, { waitUntil: 'domcontentloaded' });
-  await ready();
+  await expect(role('Sign in')).toBeEnabled({ timeout: 25000 });
+  await expect(input).toHaveCount(0);
+  await page.evaluate(() => document.fonts.ready);
   await snap('landing');
+  await role('Sign up').click();
+  await expect(role('Sign up with Google', dlg)).toBeVisible();
+  await snap('signup');
+  await page.keyboard.press('Escape');
+  await role('Sign in').click();
+  await expect(role('Sign in with Google', dlg)).toBeVisible();
+  await snap('signin');
+  await dlg.getByLabel('Email address').fill(email);
+  await dlg.getByLabel('Password', { exact: true }).fill(password);
+  await role('Sign in with email', dlg).click();
+  await ready();
+  await expect(page.locator('.sidebar-bottom strong')).toHaveText(
+    process.env.QA_DISPLAY_NAME || 'Demo Student',
+  );
+  await expect(page.locator('.google-button')).toHaveCount(0);
+  await snap('workspace');
   if (name === 'sources') return sourceCases();
   if (name === 'profile') return profileCases();
   if (name === 'attachments') return attachmentCases();
@@ -657,7 +693,10 @@ try {
   await main();
   if (checks.some((c) => !c.ok) || errors.length) process.exitCode = 1;
 } catch (e) {
-  console.log(e.name, e.message.slice(0, 360));
+  console.log(
+    e.name,
+    e.message.replaceAll(password, '[private]').replaceAll(email, '[private]').slice(0, 360),
+  );
   process.exitCode = 1;
 } finally {
   record();

@@ -1,9 +1,16 @@
 import { ApiError } from './http';
+import { answerMarkdown } from '../answerMarkdown';
+import type { Source } from '../types';
 
-export function finishText(content: string) {
+export function finishText(content: string, sources: Source[] = []) {
   if (!content) throw new ApiError(502, 'Gemini didn’t provide a visible answer. Please try again.');
   let count = 0;
-  const clean = content.replace(
+  const linked = answerMarkdown(content).replace(/\[([^\[\]\n]{1,150})\](?!\()/g, (label, title) => {
+    const source = sources.find((s) => s.title === title);
+    if (!source || !/^https:\/\/[^<>\s]+$/.test(source.url)) return label;
+    return label + '(<' + source.url + '>)';
+  });
+  const clean = linked.replace(
     /\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*/gu,
     (emoji) => (++count <= 3 ? emoji : ''),
   );

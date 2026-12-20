@@ -1,0 +1,21 @@
+{
+  "observedAt": "2026-12-20T12:04:17.192Z",
+  "scope": "Local Next.js, real Auth and PostgREST, synthetic model and token counter. No hosted inference.",
+  "seededMessages": 250,
+  "estimatedHistoryTokens": 1000000,
+  "displayed": 40,
+  "packed": 224,
+  "packedEstimate": 896000,
+  "general": {
+    "saved": true,
+    "recalledOutsideUI": true,
+    "clippingNotice": true
+  },
+  "temporary": {
+    "saved": false,
+    "recalledOutsideUI": true,
+    "clippingNotice": true
+  },
+  "temporarySessionRows": 0,
+  "tokenCountCalls": 2
+}

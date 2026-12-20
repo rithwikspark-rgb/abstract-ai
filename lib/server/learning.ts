@@ -87,6 +87,9 @@ export function supportedFacts(text: string, learned: Learned, previous: Profile
   if (classLevel) {
     patch.current_course = classLevel[1];
     patch.currently_studying = true;
+    // A course the student is still taking is not a qualification already earned.
+    if (patch.highest_education && normalize(patch.highest_education) === normalize(classLevel[1]))
+      delete patch.highest_education;
   }
   if (
     money != null &&
@@ -141,10 +144,12 @@ export function supportedFacts(text: string, learned: Learned, previous: Profile
       memory_key: 'budget',
       fact_text: 'Annual fee budget of ₹' + patch.annual_budget_inr.toLocaleString('en-IN') + '.',
     });
-  if (!facts.size) {
+  // Keep a stable, editable entry for each independently supported value,
+  // including when the model supplied a memory for just one of several facts.
+  {
     for (const [k, value] of Object.entries(patch)) {
       const key = keys[k as keyof Profile];
-      if (!key) continue;
+      if (!key || key === 'budget') continue;
       const readable = Array.isArray(value)
         ? value.join(', ')
         : typeof value === 'object'
@@ -152,11 +157,39 @@ export function supportedFacts(text: string, learned: Learned, previous: Profile
               .map(([name, score]) => name + ' ' + score)
               .join(', ')
           : String(value);
+      if (!readable || sensitive.test(readable)) continue;
+      for (const [candidate, fact] of facts) {
+        if (
+          candidate !== key &&
+          fact.category !== 'target_colleges' &&
+          normalize(fact.fact_text).includes(normalize(readable))
+        )
+          facts.delete(candidate);
+      }
+      const labels: Record<string, string> = {
+        preferred_locations: 'Preferred locations',
+        highest_education: 'Education',
+        target_degree: 'Target degree',
+        current_course: 'Studying',
+        current_city: 'Current city',
+        current_institution: 'Current institution',
+        career_goal: 'Career goal',
+        interests: 'Interests',
+        exam_scores: 'Exam scores',
+      };
       facts.set(key, {
         memory_key: key,
         category:
-          key === 'exam_scores' ? 'exam_scores' : key === 'career_goal' ? 'career_goal' : 'academics',
-        fact_text: (key.replaceAll('_', ' ') + ' · ' + readable).slice(0, 300),
+          key === 'exam_scores'
+            ? 'exam_scores'
+            : key === 'career_goal'
+              ? 'career_goal'
+              : key === 'current_city' || key === 'preferred_locations'
+                ? 'location'
+                : key === 'interests'
+                  ? 'preference'
+                  : 'academics',
+        fact_text: ((labels[key] ?? key.replaceAll('_', ' ')) + ' · ' + readable).slice(0, 300),
       });
     }
   }

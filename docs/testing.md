@@ -6,12 +6,14 @@ Run `pnpm test` and `pnpm typecheck` without provider credentials. Unit tests co
 
 Use a disposable Supabase-compatible stack with Auth and PostgREST. Do not point the load harness at a hosted project. The recorded run used GoTrue v2.200.0, PostgREST v16.8 with a 15-connection pool and PostgreSQL 16. Auth and API roles must be configured as in a local Supabase installation. Apply the production migrations first.
 
-1. Bind GoTrue and PostgREST to loopback ports 56199 and 56198, or set `QA_AUTH_PORT` and `QA_REST_PORT`. Enable anonymous sign-ins. The local Auth rate limit must allow enough disposable users for the run. Use isolated local signing keys.
-2. Export `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:56195`, `GOOGLE_GEMINI_BASE_URL=http://127.0.0.1:56196` and `QA_URL=http://127.0.0.1:3100`. Provide the local stack’s anon and service keys and a test-only Gemini placeholder. Never mix live secrets with the harness. Set `PGHOST=127.0.0.1`, `PGPORT`, `PGDATABASE`, `PGUSER` and `PGPASSWORD` for readback and `PGRST_DB_POOL` for reporting.
+1. Bind GoTrue and PostgREST to loopback ports 56199 and 56198, or set `QA_AUTH_PORT` and `QA_REST_PORT`. Enable anonymous sign-ins for the guest exclusion check. Enable email auth and auto-confirmation only on this local stack so the tests can register disposable accounts without mailing anyone. Allow enough signups for the run. Use isolated local signing keys.
+2. Export `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:56195`, `GOOGLE_GEMINI_BASE_URL=http://127.0.0.1:56196` and `QA_URL=http://127.0.0.1:3100`. Provide the local stack’s anon and service keys and a test-only Gemini placeholder. Never mix live secrets with the harness. Export `NEXT_PUBLIC_ENABLE_EMAIL_SIGNUP=true` for the disposable stack. Set `PGHOST=127.0.0.1`, `PGPORT`, `PGDATABASE`, `PGUSER` and `PGPASSWORD` for readback and `PGRST_DB_POOL` for reporting.
 3. Run `node scripts/qa-gateway.mjs`. This local adapter forwards Auth and REST calls to their respective services and provides a deterministic Gemini-compatible SSE stream. The fixture intentionally splits a machine fence. The gateway and model simulator are excluded from deployments.
 4. In the same test environment run `pnpm build`, then `pnpm start -H 127.0.0.1 -p 3100`. Run `pnpm test:db`, `pnpm exec playwright install chromium` and `pnpm test:browser`. A preinstalled executable can be selected with `PW_EXECUTABLE_PATH`.
-5. Run `pnpm load 500`. The harness creates distinct real anonymous sessions in small batches. It starts one wave of 500 profile reads followed by a wave of 500 concurrent chat requests. Each actor represents a separate loopback student. It parses completed streams, checks chips and verifies saved ownership and counters directly in PostgreSQL. The report in `qa/private/` excludes credentials and row identifiers. The measured peak of simultaneous synthetic streams can be lower than the number of outstanding HTTP requests.
-6. Stop the loopback services and rebuild with app credentials before switching back to interactive use. Next.js public settings are compiled into the build.
+5. Run `pnpm load 500`. The harness creates distinct signed-in email accounts in small batches. It starts one wave of 500 profile reads followed by a wave of 500 concurrent chat requests. Each actor represents a separate loopback student. It parses completed streams, checks chips and verifies saved ownership and counters directly in PostgreSQL. The report in `qa/private/` excludes credentials and row identifiers. The measured peak of simultaneous synthetic streams can be lower than the number of outstanding HTTP requests.
+6. For the longer stream test, start the gateway with `QA_CHUNK_MS=1950`. Use `pnpm load 600` for a cold run or `QA_WARM_HTTP=1 pnpm load 600` for a run that first requests the public icon on an individual connection for each student. The harness samples PostgREST transaction activity during generation. The gateway-wide stream peak includes earlier runs. Use the per-run samples to check overlap.
+7. Run `pnpm exec tsx scripts/context-test.ts` to seed a synthetic conversation of 250 messages totalling one million estimated tokens. It checks that both the saved and temporary routes can refer to a marker outside the most recent 40 rows and announce trimming.
+8. Stop the loopback services and rebuild with app credentials before switching back to interactive use. Next.js public settings are compiled into the build.
 
 ## Live checks
 
@@ -19,15 +21,13 @@ Use disposable browser contexts on the actual deployment. Supply only synthetic 
 
 Never commit browser storage, test identities, raw provider logs or credentials. Treat model capacity failures separately from the controlled database tests.
 
-Run the live browser suite only with permission for the target deployment and sufficient API quota. Each group starts with a fresh browser context and uses synthetic data. Its results, screenshots and test row identifiers stay in the ignored local QA directory.
+Run the live browser suite only with permission for the target deployment and sufficient API quota. Each group starts with a fresh browser context and uses synthetic data. For each suite provide credentials for a separate empty synthetic account through QA_STUDENT_EMAIL and QA_STUDENT_PASSWORD. Its expected name defaults to Demo Student and can be set through QA_DISPLAY_NAME. Supply these from a private environment and never commit them. Its results, screenshots and test row identifiers stay in the ignored local QA directory.
 
 ```sh
 export QA_URL=https://your-deployment.vercel.app
 export LIVE_QA=synthetic
-for suite in sources profile attachments guidance recall memory
-do
-  node scripts/live-qa.mjs "$suite"
-done
+node scripts/live-qa.mjs sources
+# Repeat for profile, attachments, guidance, recall and memory with fresh accounts.
 ```
 
-For a Google end-to-end check, use a dedicated demo account and a private window. Start with a synthetic guest chat, sign up with Google, reload that chat, then sign out. Verify that a new guest has a blank workspace. Sign back in with the same Google account and verify that only the original saved data returns. Check that the final address contains no callback parameters. The automated suite covers the Google buttons, cancellation, preservation of guest state and the switch warning. It does not automate third-party consent or hold any account credentials.
+For a Google end-to-end check, use a dedicated demo account and a private window. Confirm that only the landing page appears before login. Open the sign-up dialog and choose Google. Verify the Google name on the sidebar and in Student Profile. Save a synthetic conversation, then sign out on this device. Open the returning-user sign-in path, select the same Google account and confirm that the conversation returns. Verify that the final address contains no callback parameters. Avoid screenshots showing a real account or contact details.

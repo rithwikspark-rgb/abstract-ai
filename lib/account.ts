@@ -1,6 +1,45 @@
 'use client';
 
 import { client } from './client';
+import type { User } from '@supabase/supabase-js';
+
+export interface Account {
+  id: string;
+  name: string;
+  initials: string;
+  email: string;
+  google: boolean;
+}
+
+// The name is presentation data only. Never use it for permission checks or
+// as a system prompt field, and don't load third-party profile images.
+type DisplayUser = Pick<User, 'id' | 'email' | 'user_metadata'> & {
+  identities?: Pick<NonNullable<User['identities']>[number], 'provider' | 'identity_data'>[];
+};
+export function accountOf(user: DisplayUser): Account {
+  const identity = user.identities?.find((item) => item.provider === 'google');
+  const meta = user.user_metadata ?? {};
+  const google = identity?.identity_data;
+  const explicit = [google?.full_name, google?.name, meta.full_name, meta.name, meta.display_name].find(
+    (value) => typeof value === 'string' && value.trim(),
+  );
+  const fallback = user.email
+    ?.split('@')[0]
+    .split('+')[0]
+    .replace(/[._-]+/g, ' ')
+    .replace(/\b\p{L}/gu, (s) => s.toUpperCase());
+  const name = String(explicit || fallback || 'Student')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 100);
+  const parts = name.split(' ').filter((s) => /[\p{L}\p{N}]/u.test(s));
+  const initials =
+    (parts.length > 1 ? [parts[0], parts.at(-1)!] : parts)
+      .map((word) => Array.from(word)[0])
+      .join('')
+      .toLocaleUpperCase() || 'S';
+  return { id: user.id, name, initials, email: user.email ?? '', google: !!identity };
+}
 
 export type GoogleAction = 'signup' | 'signin';
 const pendingKey = 'abstract.pending-google';
@@ -71,7 +110,7 @@ export function cleanAuthReturn() {
 export function returnNotice(code: string | null, google: string | null, isGuest: boolean) {
   if (code === 'identity_already_exists' || code === 'email_exists')
     return 'This Google account is already linked. Choose Sign in with Google to open its saved chats.';
-  if (code === 'access_denied') return 'Sign-in canceled. You can continue as a guest or try again.';
+  if (code === 'access_denied') return 'Sign-in canceled. You can try again when you’re ready.';
   if (code || (google && isGuest)) return 'Sign-in didn’t finish. Try again in the same browser.';
   return '';
 }

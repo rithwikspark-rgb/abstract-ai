@@ -343,7 +343,7 @@ test('Official reference text excludes scripts and page navigation', () => {
 });
 
 import { finishText } from '../lib/server/format';
-import { googleOptions, returnNotice } from '../lib/account';
+import { accountOf, googleOptions, returnNotice } from '../lib/account';
 
 test('Decorative emoji and emphasis do not trigger a second closing question', () => {
   for (const suffix of [' 🎓', ' ✨', '** 💡', '”', '']) {
@@ -379,4 +379,72 @@ test('A current city is distinct from a location preference', () => {
       .preferred_locations,
     ['Hyderabad'],
   );
+});
+test('Account display uses the selected Google name, first and last initials and no email address', () => {
+  const google = accountOf({
+    id: 'one',
+    user_metadata: { name: 'Earlier guest' },
+    email: 'student@example.com',
+    identities: [{ provider: 'google', identity_data: { full_name: '  Maya   R. Das  ' } }],
+  });
+  assert.deepEqual(google, {
+    id: 'one',
+    name: 'Maya R. Das',
+    initials: 'MD',
+    email: 'student@example.com',
+    google: true,
+  });
+  const email = accountOf({
+    id: 'two',
+    user_metadata: { full_name: 'Dev Rao' },
+    email: 'other@example.com',
+  });
+  assert.equal(email.name, 'Dev Rao');
+  assert.equal(email.initials, 'DR');
+  const prompt = abstractSystemPrompt({
+    mode: 'personal',
+    search: false,
+    profile: { ...defaults, display_name: google.name },
+  });
+  assert.doesNotMatch(prompt, /Maya|student@example/);
+});
+test('Scholarship table symbols and official citations stay readable without HTML', () => {
+  const example = 'Eligible at $\\geq 95\\%$<br>• Check [Official fees].';
+  const answer = finishText(example, [{ title: 'Official fees', url: 'https://example.com/fees' }]);
+  assert.match(answer, /Eligible at ≥ 95% • Check/);
+  assert.ok(answer.includes('[Official fees](<https://example.com/fees>)'));
+  assert.match(finishText('Price $80 to $100.'), /Price \$80 to \$100/);
+  assert.ok(
+    !finishText('Look at [Unsafe].', [{ title: 'Unsafe', url: 'javascript:bad' }]).includes(
+      'javascript:',
+    ),
+  );
+});
+test('Course, city, score, target and budget each get a distinct editable memory', () => {
+  const input =
+    "Hi, I'm currently doing 12th PCM in Hyderabad, scored 95% in pre-boards, and want B.Tech AI under 3.5L per year.";
+  const details = supportedFacts(
+    input,
+    {
+      patch: {
+        highest_education: '12th PCM',
+        current_course: '12th PCM',
+        current_city: 'Hyderabad',
+        exam_scores: { 'pre-boards': '95%' },
+        target_degree: 'B.Tech AI',
+        annual_budget_inr: 350000,
+      },
+      facts: [{ memory_key: 'budget', category: 'budget', fact_text: 'An annual budget of 3.5L.' }],
+    },
+    defaults,
+  );
+  assert.deepEqual(details.facts.map((m) => m.memory_key).sort(), [
+    'budget',
+    'current_city',
+    'current_course',
+    'exam_scores',
+    'target_degree',
+  ]);
+  assert.equal(details.patch.highest_education, undefined);
+  assert.equal(details.facts.find((m) => m.memory_key === 'current_city')?.category, 'location');
 });

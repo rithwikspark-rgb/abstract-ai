@@ -22,16 +22,9 @@ async function signIn(): Promise<Session> {
     data: { session },
     error,
   } = await auth.getSession();
-  if (session) return session;
+  if (session?.user.is_anonymous === false) return session;
   if (error) throw new Error('We couldn’t restore your session. Check your connection and retry.');
-  const result = await auth.signInAnonymously();
-  if (result.error || !result.data.session)
-    throw new Error(
-      result.error?.status === 429
-        ? 'Too many new sessions from this network. Please try again later.'
-        : 'Couldn’t connect to your student workspace. Check your internet connection and retry.',
-    );
-  return result.data.session;
+  throw new Error('Sign in to open your student workspace.');
 }
 export function authenticate() {
   return (signingIn ??= signIn().finally(() => {
@@ -86,13 +79,29 @@ async function request(path: string, method: string, data?: unknown, signal?: Ab
     if (new Blob([raw]).size > 4_300_000)
       throw new Error('Conversation and files exceed the upload limit. Try a smaller attachment.');
   }
-  const res = await fetch('/api/' + path, {
-    method,
-    cache: 'no-store',
-    signal,
-    headers: { Authorization: 'Bearer ' + session.access_token, 'Content-Type': type },
-    body: raw,
-  });
+  const send = () =>
+    fetch('/api/' + path, {
+      method,
+      cache: 'no-store',
+      signal,
+      headers: { Authorization: 'Bearer ' + session.access_token, 'Content-Type': type },
+      body: raw,
+    });
+  // A connection reset on an initial profile/history read is safe to retry.
+  // Never replay a chat, tool save or any other write automatically.
+  const read = async () => {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const result = await send();
+        if (attempt >= 2 || ![502, 503, 504].includes(result.status)) return result;
+        await result.body?.cancel();
+      } catch (e) {
+        if (attempt >= 2 || signal?.aborted || !(e instanceof TypeError)) throw e;
+      }
+      await new Promise((resolve) => setTimeout(resolve, (220 + Math.random() * 290) * 2 ** attempt));
+    }
+  };
+  const res = await (method === 'GET' ? read() : send());
   if (!res.ok) {
     const payload = await res.json().catch(() => null);
     throw new Error(payload?.error || 'Unable to reach the service. Please try again.');

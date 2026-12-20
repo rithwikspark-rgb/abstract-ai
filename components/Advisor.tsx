@@ -13,17 +13,8 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import {
-  api,
-  authenticate,
-  client,
-  cacheProfile,
-  cachedProfile,
-  defaults,
-  messageOf,
-  streamChat,
-} from '@/lib/client';
-import { authReturn, cleanAuthReturn, returnNotice } from '@/lib/account';
+import { api, cacheProfile, cachedProfile, defaults, messageOf, streamChat } from '@/lib/client';
+import type { Account } from '@/lib/account';
 import { packHistory } from '@/lib/context';
 import type { Attachment, Estimate, Message, Mode, Page, Profile, Session, Widget } from '@/lib/types';
 import { defaultEstimate } from '@/lib/finance';
@@ -65,7 +56,7 @@ const normalize = (m: Message): Message => ({
     : [],
 });
 
-export default function Advisor() {
+export default function Advisor({ account }: { account: Account }) {
   const [sidebar, setSidebar] = useState(true);
   const [narrow, setNarrow] = useState(false);
   const [initialized, init] = useState(false),
@@ -78,14 +69,12 @@ export default function Advisor() {
     [cursor, setCursor] = useState<string | null>(null);
   const [chat, setChat] = useState<Conversation>(blank);
   const previous = useRef<Conversation | null>(null);
-  const uid = useRef('');
+  const uid = useRef(account.id);
   const [streaming, setStreaming] = useState(false),
     [loading, setLoading] = useState(false);
   const busy = streaming || loading;
   const [status, setStatus] = useState('');
   const [settings, openSettings] = useState<'profile' | 'memory' | 'account' | null>(null);
-  const [linked, setLinked] = useState(false);
-  const [accountNotice, setAccountNotice] = useState('');
   const [calculator, calculate] = useState<Estimate | null>(null),
     [saved, showSaved] = useState(false);
   const [manage, setManage] = useState<{ session: Session; action: 'rename' | 'delete' } | null>(null);
@@ -129,19 +118,6 @@ export default function Advisor() {
     setConnection('');
     init(false);
     try {
-      const incoming = authReturn();
-      const session = await authenticate();
-      if (id !== bootId.current) return;
-      uid.current = session.user.id;
-      setLinked(!session.user.is_anonymous);
-      if (incoming.callback) {
-        cleanAuthReturn();
-        const notice = returnNotice(incoming.errorCode, incoming.google, !!session.user.is_anonymous);
-        if (notice) {
-          setAccountNotice(notice);
-          openSettings('account');
-        }
-      }
       const old = cachedProfile(uid.current);
       if (old) {
         setProfile(old);
@@ -173,28 +149,10 @@ export default function Advisor() {
     resize();
     media.addEventListener('change', resize);
     try {
-      agreed.current = localStorage.getItem('abstract.adult-demo') === 'yes';
+      agreed.current = localStorage.getItem('abstract.adult-demo.' + uid.current) === 'yes';
     } catch {}
     void bootstrap();
-    // A sign-in, sign-out or email confirmation in another tab must not
-    // leave one student’s chat on screen under a different account.
-    let unsubscribe: (() => void) | undefined;
-    try {
-      const { data } = client().auth.onAuthStateChange((event, session) => {
-        if (!uid.current || event === 'INITIAL_SESSION') return;
-        if (event === 'SIGNED_OUT' || (session && session.user.id !== uid.current)) {
-          try {
-            localStorage.removeItem('abstract.profile.' + uid.current);
-          } catch {}
-          uid.current = '';
-          abort.current?.abort();
-          location.replace('/');
-        } else if (session) setLinked(!session.user.is_anonymous);
-      });
-      unsubscribe = () => data.subscription.unsubscribe();
-    } catch {}
     return () => {
-      unsubscribe?.();
       bootId.current++;
       media.removeEventListener('change', resize);
       abort.current?.abort();
@@ -446,7 +404,7 @@ export default function Advisor() {
         visible={sidebar}
         close={closeSidebar}
         profileReady={profile.onboarding_complete || !!profile.target_degree}
-        name={profile.display_name}
+        name={account.name}
         onNew={() => {
           reset();
           setChat(blank());
@@ -462,11 +420,7 @@ export default function Advisor() {
         busy={busy}
         temporary={temporary}
         onProfile={openProfile}
-        linked={linked}
-        onAccount={() => {
-          closeSmall();
-          openSettings('account');
-        }}
+        initials={account.initials}
         onCalculator={showCalculator}
         onSaved={() => {
           closeSmall();
@@ -653,20 +607,8 @@ export default function Advisor() {
         <ProfileSettings
           profile={profile}
           initial={settings}
-          hasGuestData={
-            !!(
-              history.length ||
-              chat.draft.trim() ||
-              chat.files.length ||
-              profile.onboarding_complete ||
-              profile.target_degree
-            )
-          }
-          callbackNotice={accountNotice}
-          onClose={() => {
-            openSettings(null);
-            setAccountNotice('');
-          }}
+          account={account}
+          onClose={() => openSettings(null)}
           onSave={saveProfile}
         />
       )}
@@ -748,7 +690,7 @@ export default function Advisor() {
               onClick={() => {
                 agreed.current = true;
                 try {
-                  localStorage.setItem('abstract.adult-demo', 'yes');
+                  localStorage.setItem('abstract.adult-demo.' + uid.current, 'yes');
                 } catch {}
                 setPending(null);
                 start(pending.text, pending.direct);

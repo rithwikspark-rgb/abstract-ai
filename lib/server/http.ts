@@ -81,7 +81,12 @@ export async function identify(req: Request): Promise<Identity> {
   verifier ??= createClient(url, key, { auth: config });
   const { data, error } = await verifier.auth.getClaims(token);
   const claims = data?.claims;
-  if (error || claims?.role !== 'authenticated' || !z.uuid().safeParse(claims.sub).success)
+  if (
+    error ||
+    claims?.role !== 'authenticated' ||
+    claims.is_anonymous !== false ||
+    !z.uuid().safeParse(claims.sub).success
+  )
     throw new ApiError(401, 'Your session expired. Refresh to sign in again.');
   // Bind this request's JWT on every Data API call so that Postgres RLS applies.
   const db = createClient(url, key, { auth: config, accessToken: async () => token });

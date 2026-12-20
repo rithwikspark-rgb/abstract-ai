@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { test, expect, type Page } from '@playwright/test';
 import { AxeBuilder } from '@axe-core/playwright';
 const button = (p: Page, name: string) => p.getByRole('button', { name, exact: true });
@@ -23,12 +24,38 @@ test.beforeEach(async ({ page, baseURL }) => {
     'Synthetic assertions require the local QA stack.',
   );
   await page.goto('/');
-  await expect(input(page)).toBeEnabled();
+  await expect(button(page, 'Sign up')).toBeEnabled();
 });
+async function signUp(page: Page, name = 'Demo Student') {
+  const email = 'sample-' + randomUUID() + '@example.com',
+    password = randomUUID() + 'Aa8!';
+  await button(page, 'Sign up').click();
+  await page.getByLabel('Full name').fill(name);
+  await page.getByLabel('Email address').fill(email);
+  await page.getByLabel('Password', { exact: true }).fill(password);
+  await button(page, 'Sign up with email').click();
+  await expect(input(page)).toBeEnabled();
+  return { email, password };
+}
+async function logout(page: Page) {
+  await button(page, 'Profile settings').click();
+  await button(page, 'Account').click();
+  await button(page, 'Sign out on this device').click();
+  await expect(button(page, 'Get started')).toBeEnabled();
+  await expect(input(page)).toHaveCount(0);
+}
 test('Compare, recalculate, save, follow up, reload and switch modes', async ({ page }) => {
+  await signUp(page);
   const answer = await ask(page, 'Compare Sample North vs Sample South', true);
   const sort = answer.getByLabel('Sort colleges');
   const first = answer.locator('.college').first();
+  const rows = await answer
+    .locator('.college dl')
+    .evaluateAll((lists) =>
+      lists.map((dl) => Array.from(dl.children, (el) => Math.round(el.getBoundingClientRect().top))),
+    );
+  expect(rows[0]).toHaveLength(12);
+  expect(rows[1]).toEqual(rows[0]);
   await sort.selectOption('fees');
   await expect(first).toContainText('Sample South');
   await sort.selectOption('salary');
@@ -74,6 +101,7 @@ test('Compare, recalculate, save, follow up, reload and switch modes', async ({ 
   await expect(page.locator('aside')).not.toContainText('notebook');
 });
 test('Auto-profile, editing memory and forgetting it', async ({ page }) => {
+  await signUp(page);
   const answer = await ask(
     page,
     "Hi, I'm currently doing 12th PCM in Hyderabad, scored 95% in pre-boards, and want B.Tech AI under 3.5L per year.",
@@ -94,6 +122,7 @@ test('Auto-profile, editing memory and forgetting it', async ({ page }) => {
   await expect(dialog.getByLabel('Annual fee budget', { exact: false })).toHaveValue('350000');
 });
 test('Accessible landing, mobile comparison and loan tool', async ({ page }) => {
+  await signUp(page);
   for (const size of [
     { width: 1360, height: 840 },
     { width: 390, height: 844 },
@@ -118,52 +147,139 @@ test('Accessible landing, mobile comparison and loan tool', async ({ page }) => 
   expect(result.violations.map((v) => [v.id, v.nodes[0].target])).toEqual([]);
 });
 
-test('Guest account choices, sign-in switch warning and privacy link', async ({ page }) => {
-  await button(page, 'Sign in / Sign up').click();
+test('Landing offers interactive examples and keeps chat out of the page before sign-in', async ({
+  page,
+}) => {
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Find a college that fits you.');
+  await expect(input(page)).toHaveCount(0);
+  await expect(page.locator('.sidebar')).toHaveCount(0);
+  await button(page, 'Estimate fees').click();
+  await page.getByLabel('Example scholarship').fill('50');
+  await expect(page.locator('.sample-amounts p').first()).toContainText('₹4,00,000');
+  await button(page, 'Plan your fees').click();
+  await page.getByRole('group', { name: 'Tool examples' }).getByText('Compare colleges').click();
+  await expect(page.locator('.sample-colleges strong').first()).toHaveText('Hillview');
+  await button(page, 'Lowest hostel').click();
+  await expect(page.locator('.sample-colleges strong').first()).toHaveText('Lakewood');
+  await button(page, 'Discover courses').click();
+  await button(page, 'Building things').click();
+  await expect(page.locator('.course-result')).toContainText('Mechanical engineering');
+  await page.getByText('What can I ask Abstract AI?').click();
+  await expect(page.locator('details[open] p')).toBeVisible();
+  await button(page, 'Get started').click();
   const panel = page.getByRole('dialog');
-  await expect(button(page, 'Sign up with Google')).toBeVisible();
-  await expect(button(page, 'Sign in with Google')).toBeVisible();
   await expect(panel.getByText('Privacy details')).toHaveAttribute('href', '/privacy');
-  await expect(panel.locator('.google-button img').first()).toHaveJSProperty('complete', true);
-  await page.keyboard.press('Escape');
-  await ask(page, 'Plan my revision', true);
-  await button(page, 'Sign in / Sign up').click();
-  await button(page, 'Sign in with Google').click();
-  await expect(panel).toContainText('Open a different workspace?');
-  await button(page, 'Go back').click();
   await expect(button(page, 'Sign up with Google')).toBeVisible();
+  await expect(panel.locator('.google-button img')).toHaveJSProperty('complete', true);
+  await button(page, 'Close dialog').click();
+  await button(page, 'Sign in').click();
+  await expect(panel.getByText('Sign in with Google')).toBeVisible();
+  await button(page, 'Email me a sign-in link').click();
+  await expect(button(page, 'Send sign-in link')).toBeVisible();
   await page.keyboard.press('Escape');
-  await button(page, 'Temporary chat').click();
-  await expect(button(page, 'Sign in / Sign up')).toHaveCount(0);
+  await expect(input(page)).toHaveCount(0);
   await page.goto('/privacy');
   await expect(page.getByRole('heading', { name: 'Privacy at Abstract AI' })).toBeVisible();
   await page.getByText('Return to Abstract AI').click();
-  await expect(input(page)).toBeEnabled();
-  await expect(page.locator('.history-list')).toContainText('Plan my revision');
+  await expect(button(page, 'Get started')).toBeEnabled();
 });
-
-test('An OAuth cancellation keeps the guest session and removes callback details', async ({ page }) => {
-  await ask(page, 'Bring a sample application list', true);
-  await page.goto('/?error=access_denied&error_description=synthetic-cancellation');
-  await expect(page.getByRole('dialog')).toContainText('Sign-in canceled');
-  await expect(page).toHaveURL(/\/$/);
+test('Account name follows login, sign-out, reload and an account switch', async ({ page }) => {
+  const first = await signUp(page, 'Ira Research');
+  await expect(page.locator('.sidebar-bottom strong')).toHaveText('Ira Research');
+  await expect(page.locator('.sidebar-bottom .avatar')).toHaveText('IR');
+  await expect(button(page, 'Sign in')).toHaveCount(0);
+  await expect(page.locator('.google-button')).toHaveCount(0);
+  await button(page, 'Profile settings').click();
+  await expect(page.locator('.profile-person')).toContainText('Ira Research');
   await page.keyboard.press('Escape');
-  await page.locator('.history-list').getByTitle('Bring a sample application list').click();
+  await ask(page, 'Plan my first year', true);
+  await page.reload();
+  await expect(input(page)).toBeEnabled();
+  await expect(page.locator('.sidebar-bottom strong')).toHaveText('Ira Research');
+  await expect(page.locator('.history-list')).toContainText('Plan my first year');
+  await logout(page);
+  await signUp(page, 'Ravi Sample');
+  await expect(page.locator('.sidebar-bottom strong')).toHaveText('Ravi Sample');
+  await expect(page.locator('.history-list')).not.toContainText('Plan my first year');
+  await logout(page);
+  await button(page, 'Sign in').click();
+  await page.getByLabel('Email address').fill(first.email);
+  await page.getByLabel('Password', { exact: true }).fill(first.password);
+  await button(page, 'Sign in with email').click();
+  await expect(input(page)).toBeEnabled();
+  await expect(page.locator('.sidebar-bottom strong')).toHaveText('Ira Research');
+  await page.locator('.history-list').getByTitle('Plan my first year').click();
   await expect(page.locator('.answer .followups')).toHaveCount(1);
 });
-
-test('Keyboard and mobile users can reach Google account actions', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 760 });
-  await button(page, 'Open sidebar').click();
-  await button(page, 'Sign in / Sign up').click();
-  await expect(button(page, 'Sign up with Google')).toBeVisible();
-  await expect(button(page, 'Sign in with Google')).toBeVisible();
-  const dialog = page.getByRole('dialog');
-  expect(await dialog.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
-  const audit = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-  expect(audit.violations.map((v) => [v.id, v.nodes[0].target])).toEqual([]);
+test('An OAuth cancellation returns to the landing page and removes callback details', async ({
+  page,
+}) => {
+  await page.goto('/?error=access_denied&error_description=synthetic-cancellation');
+  await expect(page.locator('.front-status')).toContainText('Sign-in canceled');
+  await expect(page).toHaveURL(/\/$/);
+  await expect(input(page)).toHaveCount(0);
+  await expect(button(page, 'Sign in with Google')).toBeEnabled();
+});
+test('Accessible Google actions on mobile and desktop with no horizontal overflow', async ({ page }) => {
+  for (const [width, height] of [
+    [1360, 850],
+    [390, 844],
+    [320, 640],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(button(page, 'Sign in with Google')).toBeVisible();
+    expect(await page.locator('.landing').evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
+    await button(page, 'Sign up').click();
+    await expect(button(page, 'Sign up with Google')).toBeVisible();
+    const dialog = page.getByRole('dialog');
+    expect(await dialog.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
+    const audit = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(audit.violations.map((v) => [v.id, v.nodes[0].target])).toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(button(page, 'Sign up')).toBeFocused();
+  }
+});
+test('Turning off auto-memory preserves history while blocking new extraction and summaries', async ({
+  page,
+}) => {
+  await signUp(page);
+  await button(page, 'Profile settings').click();
+  await button(page, 'Memory & auto-personalisation').click();
+  const toggle = page.getByRole('switch', {
+    name: 'Automatically remember details about me from chats',
+  });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-checked', 'false');
   await page.keyboard.press('Escape');
-  await expect(input(page)).toBeVisible();
+  const answer = await ask(
+    page,
+    'I am currently doing 12th PCM in Hyderabad. My budget is 3.5L per year.',
+    true,
+  );
+  await expect(answer.locator('.updated-pill')).toHaveCount(0);
+  await button(page, 'Profile settings').click();
+  await button(page, 'Memory & auto-personalisation').click();
+  await expect(page.getByText(/No memories yet/)).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-checked', 'false');
+});
+test('Signing out in one tab closes a second tab’s workspace', async ({ page, context }) => {
+  await signUp(page);
+  const second = await context.newPage();
+  await second.goto('/');
+  await expect(input(second)).toBeEnabled();
+  await logout(page);
+  await expect(button(second, 'Get started')).toBeEnabled();
+  await expect(input(second)).toHaveCount(0);
+});
+test('A transient profile read is retried safely before the workspace opens', async ({ page }) => {
+  let attempts = 0;
+  await page.route('**/api/profile', async (route) => {
+    if (route.request().method() === 'GET' && ++attempts === 1) return route.abort('connectionreset');
+    await route.continue();
+  });
+  await signUp(page, 'Demo Learner');
+  expect(attempts).toBeGreaterThanOrEqual(2);
+  await expect(page.locator('.sidebar-bottom strong')).toHaveText('Demo Learner');
 });

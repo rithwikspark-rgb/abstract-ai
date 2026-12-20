@@ -75,7 +75,7 @@ export const POST = route(async (req, identity) => {
           );
           prose = paragraphs.join('\n\n');
         }
-        content = finishText(prose);
+        content = finishText(prose, answer.origin === 'official' ? answer.sources : []);
         if (
           /\b(scholarships?|fee calculator|financial aid|calculate (?:my |the )?(?:fees?|cost)|education loan)\b/i.test(
             text,

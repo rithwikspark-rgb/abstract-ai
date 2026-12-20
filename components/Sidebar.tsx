@@ -3,8 +3,6 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Bookmark,
   Calculator,
-  CircleUserRound,
-  LogIn,
   Ellipsis,
   MessageSquare,
   PanelLeftClose,
@@ -27,8 +25,7 @@ interface SidebarProps {
   onManage: (s: Session, action: 'rename' | 'delete') => void;
   onSaved: () => void;
   onProfile: () => void;
-  onAccount: () => void;
-  linked: boolean;
+  initials: string;
   onCalculator: () => void;
   onMore: () => void;
   more: boolean;
@@ -61,8 +58,7 @@ export default function Sidebar({
   onManage,
   onSaved,
   onProfile,
-  onAccount,
-  linked,
+  initials,
   onCalculator,
   onMore,
   more,
@@ -260,20 +256,14 @@ export default function Sidebar({
         )}
       </div>
       <div className="sidebar-bottom">
-        {!temporary && (
-          <button className="account-link" type="button" disabled={busy} onClick={onAccount}>
-            {linked ? <CircleUserRound size={17} /> : <LogIn size={17} />}
-            {linked ? 'My account' : 'Sign in / Sign up'}
-          </button>
-        )}
         <button
-          title={temporary ? 'Leave temporary chat to view your profile' : 'Profile settings'}
+          title={temporary ? 'Leave temporary chat to view your profile' : name || 'Profile settings'}
           aria-label="Profile settings"
           onClick={onProfile}
           disabled={temporary}
         >
-          <span className="avatar">
-            <UserRound size={19} />
+          <span className="avatar" aria-hidden="true">
+            {temporary ? <UserRound size={19} /> : initials}
           </span>
           <span>
             <strong>{temporary ? 'Temporary chat' : name || 'Student profile'}</strong>

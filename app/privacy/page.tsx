@@ -20,10 +20,10 @@ export default function Privacy() {
         </p>
         <h2>Your account</h2>
         <p>
-          Supabase creates a guest identity when you visit. This browser stores your sign-in session and
-          a copy of your student profile. Clearing the browser’s data can make guest chats inaccessible.
-          Sign up with Google to keep the same guest workspace across devices. Signing in to an existing
-          account opens that account’s workspace.
+          Sign in with Google or email before you use the advisor. This browser stores your Supabase
+          sign-in session and a copy of your student profile. Your account name appears in your workspace
+          and Student Profile. Earlier guest workspaces can be retained by linking a new Google account
+          in the same browser. An existing account opens its own workspace.
         </p>
         <p>
           If you choose Google, Supabase receives your Google account identifier, email address and basic

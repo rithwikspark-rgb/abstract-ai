@@ -73,7 +73,9 @@ function fixture(body) {
         highest_package_lpa: [17, 15][i],
         profile_match_score: [76, 95][i],
         entrance_exams: ['Sample test'],
-        best_courses: ['Data science'],
+        best_courses: i
+          ? ['Data science']
+          : ['Data science', 'Applied mathematics and statistics', 'Scientific computing'],
         verdict_tag: i ? 'Lower fees' : 'Higher package',
       })),
     });
