@@ -1,0 +1,33 @@
+{
+  "observedAt": "2026-12-20T12:28:31.290Z",
+  "scope": "Hosted Vercel and Gemini, synthetic temporary conversation",
+  "turns": 16,
+  "estimatedTokens": 39276,
+  "responses": [
+    {
+      "model": "gemini-3.5-flash-lite",
+      "status": 200,
+      "elapsedMs": 2731,
+      "usage": {
+        "promptTokens": 39823,
+        "cachedTokens": 0
+      },
+      "saved": false,
+      "followups": 2,
+      "recalled": true
+    },
+    {
+      "model": "gemini-3.5-flash-lite",
+      "status": 200,
+      "elapsedMs": 2112,
+      "usage": {
+        "promptTokens": 39870,
+        "cachedTokens": 0
+      },
+      "saved": false,
+      "followups": 3,
+      "recalled": true
+    }
+  ],
+  "sessionRows": 0
+}

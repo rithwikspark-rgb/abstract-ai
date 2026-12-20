@@ -1,5 +1,5 @@
 {
-  "observedAt": "2026-12-20T12:06:46.786Z",
+  "observedAt": "2026-12-20T12:25:01.149Z",
   "scope": "Two concurrent request waves against a local production build. Real GoTrue, PostgREST and PostgreSQL. Synthetic Gemini SSE. No hosted load.",
   "waveRampMs": 0,
   "preloadIcon": false,
@@ -13,12 +13,12 @@
     "statuses": {
       "200": 600
     },
-    "durationMs": 6771,
+    "durationMs": 5288,
     "latencyMs": {
-      "p50": 6335,
-      "p95": 6598,
-      "p99": 6626,
-      "max": 6630
+      "p50": 5004,
+      "p95": 5155,
+      "p99": 5169,
+      "max": 5175
     }
   },
   "chat": {
@@ -28,12 +28,12 @@
     "statuses": {
       "200": 600
     },
-    "durationMs": 15704,
+    "durationMs": 14390,
     "latencyMs": {
-      "p50": 15032,
-      "p95": 15631,
-      "p99": 15639,
-      "max": 15644
+      "p50": 14130,
+      "p95": 14329,
+      "p99": 14337,
+      "max": 14350
     }
   },
   "counts": {
@@ -45,8 +45,8 @@
   },
   "syntheticCalls": 600,
   "streamPeakSinceGatewayStart": 600,
-  "streamingSamples": 57,
-  "withAllStreamsOpen": 43,
-  "withAllStreamsOpenAndNoTransactions": 43,
-  "maxIdleInTransaction": 12
+  "streamingSamples": 59,
+  "withAllStreamsOpen": 42,
+  "withAllStreamsOpenAndNoTransactions": 42,
+  "maxIdleInTransaction": 13
 }

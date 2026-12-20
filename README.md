@@ -1,6 +1,6 @@
 # Abstract AI
 
-[Open the live demo](https://abstract-ai-seven.vercel.app) · [Privacy](https://abstract-ai-seven.vercel.app/privacy) · [Verification guide](docs/testing.md)
+[Open the live demo](https://abstract-ai-seven.vercel.app) · [Privacy](https://abstract-ai-seven.vercel.app/privacy) · [24-scenario report](qa/REPORT.md) · [Verification guide](docs/testing.md)
 
 A college advisor for adult learners, with streamed answers, side-by-side comparisons, an editable cost and loan calculator, and optional cross-chat memory. The interface is designed around Indian programmes, rupee fees and packages in lakh per annum.
 
@@ -9,13 +9,17 @@ A college advisor for adult learners, with streamed answers, side-by-side compar
 ## Try it
 
 - Start on the public landing page. Pick an interest, sort two example colleges or move a scholarship slider. These are interactive examples and use no model calls.
-- **Sign up** creates a Google account link through Supabase. **Sign in** restores an existing Google or email account. Your name and initials appear in the sidebar and student profile. Sign out from **Profile settings → Account**.
+- **Sign up with Google** creates an Abstract AI account through Supabase. **Sign in** restores an existing Google or confirmed email account. Your name and initials appear in the sidebar and student profile. Sign out from **Profile settings → Account**.
 - Ask about courses, admissions or a campus. Web Search requests native Gemini grounding for the current turn. Time-sensitive topics request it automatically.
 - Compare two to four colleges, sort the result and use **Calculate total cost** to load a college’s figures into the calculator. Change tuition, duration, hostel, scholarship and loan inputs to see an instant estimate. Payback uses gross annual salary. Verify fees, aid and salaries independently.
 - Use **Student profile** to edit the questionnaire, control automatic learning and manage individual memories.
 - Use the plus menu for camera, photo, PDF, text and DOCX uploads, up to four files and 3 MB total. Use voice input in browsers supporting speech recognition.
 
 This is an 18+ demo. Use synthetic examples. Google processes messages and uploads, including temporary ones, and may review free-tier inputs. Avoid personal identifiers and confidential documents. Web Speech may use a browser vendor’s transcription service.
+
+Google Search grounding requires [eligible API quota](https://aistudio.google.com/docs/pricing). The free deployment labels directly fetched official sources separately and warns you if it could not verify current details. On the calculator, use one college’s offer at a time. When the model combines two institutions in an estimate, the calculator clears the combined figures and prompts you for your own.
+
+![Signed-in workspace with a fictional student profile](qa/workspace.png)
 
 | Mode           | Current conversation | Profile and previous chats                          | History and learning                                                          |
 | -------------- | -------------------- | --------------------------------------------------- | ----------------------------------------------------------------------------- |
@@ -64,7 +68,7 @@ The site verifies the current user before loading the advisor. Every API endpoin
 - **Persistence.** Supabase JS uses HTTPS PostgREST with the visitor’s JWT. The service key never reads or writes student records. A completed standard turn uses one RPC and one two-row insert, with a session version check, ownership constraints and an atomic memory update. No transaction spans generation. The sidebar pages by 25 and message history by 40 with timestamp and ID cursors.
 - **Learning.** The [system prompt](lib/prompts/abstractSystemPrompt.ts) receives mode flags, profile context and summaries. New facts are checked against the latest user statement and null patches are dropped. The first summary seeds a new chat and updates every second turn while learning is enabled. A newer manual profile edit wins over a pending extraction.
 - **Resilience.** A sliding window limits chat to 20 requests per minute per user and IP. The default shared Postgres window covers standard chats. Temporary requests use an in-process window to avoid database writes. Configure the Redis pair for a strict cross-instance limit in temporary mode. The model client backs off and retries before streaming starts. If [Google Search](https://aistudio.google.com/docs/pricing) is unavailable, the app can retrieve a bounded selection of [official institution pages](lib/server/sources.ts). A notice distinguishes this fallback and signals unanswered live verification.
-- **Load.** Auth rate limits, model quota, function concurrency and provider connection capacity are independent. For high traffic, size each one, configure bot protection, monitor error rates and configure retention for anonymous accounts.
+- **Load.** Auth rate limits, model quota, function concurrency and provider connection capacity are independent. For high traffic, size each one, configure bot protection, monitor error rates and define a data retention policy.
 
 ## Verification
 
@@ -74,4 +78,4 @@ pnpm test
 pnpm build
 ```
 
-[Local integration instructions](docs/testing.md) cover the real Auth, RLS, pagination, browser and concurrency suites. [Recorded load results](qa/local-load-500.json) describe a controlled local test with a synthetic model stream. They do not establish a hosted service level.
+[Local integration instructions](docs/testing.md) cover Auth, RLS, pagination, browser and concurrency tests. The [500-student](qa/local-load-500.json) and [600-student](qa/local-load-600.json) runs used a synthetic model stream on a local production build. The [small hosted test](qa/hosted-readback.json) used real inference. See the [full report](qa/REPORT.md) for the limits of each result.

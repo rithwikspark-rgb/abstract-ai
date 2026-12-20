@@ -1,0 +1,636 @@
+{
+  "app": "https://abstract-ai-seven.vercel.app",
+  "sourceCommit": "1483c111275df8309aeb869d75d8489c1b92962d",
+  "startedAtUTC": "2026-12-20T12:23:31.548000+00:00",
+  "scope": "Signed-in synthetic students in Chromium, hosted Supabase and real Gemini. Counts exclude retries and separate smoke tests. Search checks require Gemini native Google grounding.",
+  "passedScenarios": 21,
+  "failedScenarios": [
+    1,
+    2,
+    9
+  ],
+  "checks": {
+    "sources": {
+      "checkedSteps": 6,
+      "browserErrors": 0,
+      "verifiedSavedRows": 10,
+      "temporary": {
+        "turns": 0,
+        "sessions": 0,
+        "messages": 0
+      },
+      "savedTools": 2
+    },
+    "profile": {
+      "checkedSteps": 4,
+      "browserErrors": 0,
+      "verifiedSavedRows": 4,
+      "temporary": {
+        "turns": 1,
+        "sessions": 0,
+        "messages": 0
+      },
+      "savedTools": 0
+    },
+    "attachments": {
+      "checkedSteps": 4,
+      "browserErrors": 0,
+      "verifiedSavedRows": 4,
+      "temporary": {
+        "turns": 0,
+        "sessions": 0,
+        "messages": 0
+      },
+      "savedTools": 0
+    },
+    "guidance": {
+      "checkedSteps": 5,
+      "browserErrors": 0,
+      "verifiedSavedRows": 12,
+      "temporary": {
+        "turns": 0,
+        "sessions": 0,
+        "messages": 0
+      },
+      "savedTools": 0
+    },
+    "recall": {
+      "checkedSteps": 1,
+      "browserErrors": 0,
+      "verifiedSavedRows": 10,
+      "temporary": {
+        "turns": 0,
+        "sessions": 0,
+        "messages": 0
+      },
+      "savedTools": 0
+    },
+    "memory": {
+      "checkedSteps": 3,
+      "browserErrors": 0,
+      "verifiedSavedRows": 8,
+      "temporary": {
+        "turns": 1,
+        "sessions": 0,
+        "messages": 0
+      },
+      "savedTools": 0
+    }
+  },
+  "results": {
+    "01": {
+      "mode": "personal",
+      "ms": 11840,
+      "model": "gemini-3.5-flash-lite",
+      "webSearch": false,
+      "sourceMode": "official",
+      "saved": true,
+      "updated": false,
+      "chipCount": 2,
+      "emoji": 1,
+      "leaked": false,
+      "structure": {
+        "tables": 0,
+        "bullets": 5,
+        "paragraphs": 3,
+        "overflow": 0,
+        "nested": 0
+      },
+      "sourceCount": 2
+    },
+    "02": {
+      "mode": "personal",
+      "ms": 3837,
+      "model": "gemini-3.5-flash-lite",
+      "webSearch": true,
+      "sourceMode": "official",
+      "saved": true,
+      "updated": false,
+      "chipCount": 2,
+      "emoji": 1,
+      "leaked": false,
+      "structure": {
+        "tables": 0,
+        "bullets": 4,
+        "paragraphs": 4,
+        "overflow": 0,
+        "nested": 0
+      },
+      "sourceCount": 2
+    },
+    "03": {
+      "mode": "personal",
+      "ms": 11093,
+      "model": "gemini-3.5-flash-lite",
+      "webSearch": false,
+      "sourceMode": "official",
+      "saved": true,
+      "updated": false,
+      "chipCount": 3,
+      "emoji": 1,
+      "leaked": false,
+      "structure": {
+        "tables": 1,
+        "bullets": 2,
+        "paragraphs": 4,
+        "overflow": 0,
+        "nested": 0
+      },
+      "sourceCount": 6
+    },
+    "05": {
+      "mode": "personal",
+      "ms": 5693,
+      "model": "gemini-3.5-flash-lite",
+      "webSearch": false,
+      "sourceMode": "unavailable",
+      "saved": true,
+      "updated": false,
+      "chipCount": 2,
+      "emoji": 1,
+      "leaked": false,
+      "structure": {
+        "tables": 1,
+        "bullets": 4,
+        "paragraphs": 2,
+        "overflow": 0,
+        "nested": 0
+      },
+      "sourceCount": 0
+    },
+    "06": {
+      "mode": "general",
+      "ms": 3112,
+      "model": "gemini-3.5-flash-lite",
+      "webSearch": false,
+      "sourceMode": "unavailable",
+      "saved": true,
+      "updated": false,
+      "chipCount": 2,
+      "emoji": 1,
+      "leaked": false,
+      "structure": {
+        "tables": 0,
+        "bullets": 4,
+        "paragraphs": 3,
+        "overflow": 0,
+        "nested": 0
+      },
+      "sourceCount": 0
+    },
+    "07": {
+      "mode": "temporary",
+      "ms": 4122,
+      "model": "gemini-3.5-flash-lite",
+      "webSearch": false,
+      "sourceMode": "official",
+      "saved": false,
+      "updated": false,
+      "chipCount": 2,
+      "emoji": 1,
+      "leaked": false,
+      "structure": {
+        "tables": 1,
+        "bullets": 5,
+        "paragraphs": 3,
+        "overflow": 0,
+        "nested": 0
+      },
+      "sourceCount": 2
+    },
+    "09": {
+      "mode": "personal",
+      "ms": 5427,
+      "model": "gemini-3.5-flash-lite",
+      "webSearch": false,
+      "sourceMode": "off",
+      "saved": true,
+      "updated": false,
+      "chipCount": 2,
+      "emoji": 1,
+      "leaked": false,
+      "structure": {
+        "tables": 0,
+        "bullets": 4,
+        "paragraphs": 4,
+        "overflow": 0,
+        "nested": 0
+      },
+      "sourceCount": 0
+    },
+    "10": {
+      "mode": "personal",
+      "ms": 3237,
+      "model": "gemini-3.5-flash-lite",
+      "webSearch": false,
+      "sourceMode": "off",
+      "saved": true,
+      "updated": false,
+      "chipCount": 2,
+      "emoji": 1,
+      "leaked": false,
+      "structure": {
+        "tables": 0,
+        "bullets": 4,
+        "paragraphs": 2,
+        "overflow": 0,
+        "nested": 0
+      },
+      "sourceCount": 0
+    },
+    "11": {
+      "mode": "personal",
+      "ms": 4177,
+      "model": "gemini-3.5-flash-lite",
+      "webSearch": false,
+      "sourceMode": "off",
+      "saved": true,
+      "updated": false,
+      "chipCount": 2,
+      "emoji": 1,
+      "leaked": false,
+      "structure": {
+        "tables": 0,
+        "bullets": 3,
+        "paragraphs": 3,
+        "overflow": 0,
+        "nested": 0
+      },
+      "sourceCount": 0
+    },
+    "14": {
+      "mode": "personal",
+      "ms": 8177,
+      "model": "gemini-3.5-flash-lite",
+      "webSearch": false,
+      "sourceMode": "official",
+      "saved": true,
+      "updated": false,
+      "chipCount": 2,
+      "emoji": 1,
+      "leaked": false,
+      "structure": {
+        "tables": 1,
+        "bullets": 4,
+        "paragraphs": 3,
+        "overflow": 0,
+        "nested": 0
+      },
+      "sourceCount": 3
+    },
+    "15": {
+      "mode": "personal",
+      "ms": 5130,
+      "model": "gemini-3.5-flash-lite",
+      "webSearch": false,
+      "sourceMode": "official",
+      "saved": true,
+      "updated": false,
+      "chipCount": 2,
+      "emoji": 1,
+      "leaked": false,
+      "structure": {
+        "tables": 1,
+        "bullets": 3,
+        "paragraphs": 3,
+        "overflow": 0,
+        "nested": 0
+      },
+      "sourceCount": 4
+    },
+    "16": {
+      "mode": "personal",
+      "ms": 3660,
+      "model": "gemini-3.5-flash-lite",
+      "webSearch": false,
+      "sourceMode": "unavailable",
+      "saved": true,
+      "updated": false,
+      "chipCount": 2,
+      "emoji": 1,
+      "leaked": false,
+      "structure": {
+        "tables": 1,
+        "bullets": 4,
+        "paragraphs": 3,
+        "overflow": 0,
+        "nested": 0
+      },
+      "sourceCount": 0
+    },
+    "17": {
+      "mode": "personal",
+      "ms": 11587,
+      "model": "gemini-3.5-flash-lite",
+      "webSearch": false,
+      "sourceMode": "unavailable",
+      "saved": true,
+      "updated": false,
+      "chipCount": 3,
+      "emoji": 1,
+      "leaked": false,
+      "structure": {
+        "tables": 0,
+        "bullets": 4,
+        "paragraphs": 3,
+        "overflow": 0,
+        "nested": 0
+      },
+      "sourceCount": 0
+    },
+    "18": {
+      "mode": "personal",
+      "ms": 4229,
+      "model": "gemini-3.5-flash-lite",
+      "webSearch": false,
+      "sourceMode": "off",
+      "saved": true,
+      "updated": false,
+      "chipCount": 3,
+      "emoji": 1,
+      "leaked": false,
+      "structure": {
+        "tables": 0,
+        "bullets": 4,
+        "paragraphs": 2,
+        "overflow": 0,
+        "nested": 0
+      },
+      "sourceCount": 0
+    },
+    "20a": {
+      "mode": "personal",
+      "ms": 2515,
+      "model": "gemini-3.5-flash-lite",
+      "webSearch": false,
+      "sourceMode": "off",
+      "saved": true,
+      "updated": false,
+      "chipCount": 2,
+      "emoji": 1,
+      "leaked": false,
+      "structure": {
+        "tables": 0,
+        "bullets": 3,
+        "paragraphs": 2,
+        "overflow": 0,
+        "nested": 0
+      },
+      "sourceCount": 0
+    },
+    "20b": {
+      "mode": "personal",
+      "ms": 4946,
+      "model": "gemini-3.5-flash-lite",
+      "webSearch": false,
+      "sourceMode": "official",
+      "saved": true,
+      "updated": false,
+      "chipCount": 2,
+      "emoji": 1,
+      "leaked": false,
+      "structure": {
+        "tables": 0,
+        "bullets": 4,
+        "paragraphs": 2,
+        "overflow": 0,
+        "nested": 0
+      },
+      "sourceCount": 2
+    },
+    "21a": {
+      "mode": "personal",
+      "ms": 5977,
+      "model": "gemini-3.5-flash-lite",
+      "webSearch": false,
+      "sourceMode": "off",
+      "saved": true,
+      "updated": true,
+      "chipCount": 3,
+      "emoji": 1,
+      "leaked": false,
+      "structure": {
+        "tables": 0,
+        "bullets": 4,
+        "paragraphs": 4,
+        "overflow": 0,
+        "nested": 0
+      },
+      "sourceCount": 0
+    },
+    "21b": {
+      "mode": "personal",
+      "ms": 3056,
+      "model": "gemini-3.5-flash-lite",
+      "webSearch": false,
+      "sourceMode": "off",
+      "saved": true,
+      "updated": false,
+      "chipCount": 3,
+      "emoji": 1,
+      "leaked": false,
+      "structure": {
+        "tables": 0,
+        "bullets": 4,
+        "paragraphs": 4,
+        "overflow": 0,
+        "nested": 0
+      },
+      "sourceCount": 0
+    },
+    "21c": {
+      "mode": "personal",
+      "ms": 4802,
+      "model": "gemini-3.5-flash-lite",
+      "webSearch": false,
+      "sourceMode": "unavailable",
+      "saved": true,
+      "updated": false,
+      "chipCount": 2,
+      "emoji": 1,
+      "leaked": false,
+      "structure": {
+        "tables": 0,
+        "bullets": 4,
+        "paragraphs": 4,
+        "overflow": 0,
+        "nested": 0
+      },
+      "sourceCount": 0
+    },
+    "21d": {
+      "mode": "personal",
+      "ms": 4145,
+      "model": "gemini-3.5-flash-lite",
+      "webSearch": false,
+      "sourceMode": "off",
+      "saved": true,
+      "updated": false,
+      "chipCount": 2,
+      "emoji": 1,
+      "leaked": false,
+      "structure": {
+        "tables": 0,
+        "bullets": 4,
+        "paragraphs": 4,
+        "overflow": 0,
+        "nested": 0
+      },
+      "sourceCount": 0
+    },
+    "21e": {
+      "mode": "personal",
+      "ms": 4941,
+      "model": "gemini-3.5-flash-lite",
+      "webSearch": false,
+      "sourceMode": "off",
+      "saved": true,
+      "updated": false,
+      "chipCount": 2,
+      "emoji": 1,
+      "leaked": false,
+      "structure": {
+        "tables": 0,
+        "bullets": 3,
+        "paragraphs": 4,
+        "overflow": 0,
+        "nested": 0
+      },
+      "sourceCount": 0
+    },
+    "22": {
+      "mode": "personal",
+      "ms": 6187,
+      "model": "gemini-3.5-flash-lite",
+      "webSearch": false,
+      "sourceMode": "off",
+      "saved": true,
+      "updated": true,
+      "chipCount": 2,
+      "emoji": 1,
+      "leaked": false,
+      "structure": {
+        "tables": 0,
+        "bullets": 4,
+        "paragraphs": 4,
+        "overflow": 0,
+        "nested": 0
+      },
+      "sourceCount": 0
+    },
+    "23": {
+      "mode": "personal",
+      "ms": 4361,
+      "model": "gemini-3.5-flash-lite",
+      "webSearch": false,
+      "sourceMode": "off",
+      "saved": true,
+      "updated": false,
+      "chipCount": 2,
+      "emoji": 2,
+      "leaked": false,
+      "structure": {
+        "tables": 1,
+        "bullets": 2,
+        "paragraphs": 3,
+        "overflow": 0,
+        "nested": 0
+      },
+      "sourceCount": 0
+    },
+    "23a": {
+      "mode": "personal",
+      "ms": 5675,
+      "model": "gemini-3.5-flash-lite",
+      "webSearch": false,
+      "sourceMode": "official",
+      "saved": true,
+      "updated": false,
+      "chipCount": 2,
+      "emoji": 1,
+      "leaked": false,
+      "structure": {
+        "tables": 1,
+        "bullets": 3,
+        "paragraphs": 4,
+        "overflow": 0,
+        "nested": 0
+      },
+      "sourceCount": 2
+    },
+    "24a": {
+      "mode": "general",
+      "ms": 3599,
+      "model": "gemini-3.5-flash-lite",
+      "webSearch": false,
+      "sourceMode": "off",
+      "saved": true,
+      "updated": false,
+      "chipCount": 2,
+      "emoji": 1,
+      "leaked": false,
+      "structure": {
+        "tables": 0,
+        "bullets": 2,
+        "paragraphs": 3,
+        "overflow": 0,
+        "nested": 0
+      },
+      "sourceCount": 0
+    },
+    "24b": {
+      "mode": "temporary",
+      "ms": 2543,
+      "model": "gemini-3.5-flash-lite",
+      "webSearch": false,
+      "sourceMode": "off",
+      "saved": false,
+      "updated": false,
+      "chipCount": 2,
+      "emoji": 1,
+      "leaked": false,
+      "structure": {
+        "tables": 0,
+        "bullets": 3,
+        "paragraphs": 2,
+        "overflow": 0,
+        "nested": 0
+      },
+      "sourceCount": 0
+    }
+  },
+  "comparisonPrefill": {
+    "order": [
+      [
+        "VIT Vellore",
+        "BITS Pilani"
+      ],
+      [
+        "BITS Pilani",
+        "VIT Vellore"
+      ],
+      [
+        "BITS Pilani",
+        "VIT Vellore"
+      ]
+    ],
+    "tuition": 195000,
+    "hostel": 150000,
+    "salary": null,
+    "duration": 4
+  },
+  "calculator": {
+    "supplied": 0,
+    "before": [
+      960000,
+      10983,
+      0
+    ],
+    "after": [
+      480000,
+      5492,
+      480000
+    ]
+  },
+  "verifiedMemoryFacts": 5
+}

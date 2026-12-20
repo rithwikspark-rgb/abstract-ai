@@ -1,5 +1,7 @@
 # Verification guide
 
+See the [recorded release results](../qa/REPORT.md) for the expected evidence and the limits of the live demo.
+
 Run `pnpm test` and `pnpm typecheck` without provider credentials. Unit tests cover partial streaming fences, malformed blocks, runtime isolation, the history budget, extraction, score merging, EMI, rate windows, cursor order and upload formats.
 
 ## Local integration
@@ -29,5 +31,9 @@ export LIVE_QA=synthetic
 node scripts/live-qa.mjs sources
 # Repeat for profile, attachments, guidance, recall and memory with fresh accounts.
 ```
+
+The sources suite exits unsuccessfully if either required grounded question lacks a real Google citation. Check the other steps in the same run to distinguish a provider quota failure from a rendering or persistence problem. The loopback suite separately simulates the Google metadata format so it can exercise source links, the suggestion frame, reloading, renaming and deletion without spending API quota.
+
+For one small live concurrency check, set the same QA variables with a fresh synthetic identity. Provide the two public Supabase variables for that deployment. Run `node scripts/hosted-smoke.mjs`. It sends 20 profile reads and 3 short questions in one wave. The script checks the final stream events and reads back the three session pairs with the student's own JWT. It writes aggregate timings and counts to `qa/private/hosted-readback.json`. The three sample conversations remain under the test identity. Reserve high-volume tests for the local harness.
 
 For a Google end-to-end check, use a dedicated demo account and a private window. Confirm that only the landing page appears before login. Open the sign-up dialog and choose Google. Verify the Google name on the sidebar and in Student Profile. Save a synthetic conversation, then sign out on this device. Open the returning-user sign-in path, select the same Google account and confirm that the conversation returns. Verify that the final address contains no callback parameters. Avoid screenshots showing a real account or contact details.

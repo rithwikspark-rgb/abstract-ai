@@ -1,0 +1,24 @@
+{
+  "observedAt": "2026-12-20T12:19:45.176Z",
+  "scope": "Gemini models.get and countTokens only. Synthetic messages with predictable lengths. No answer generation or cache claim.",
+  "models": [
+    {
+      "model": "gemini-4-hydrogen",
+      "inputTokenLimit": 1048576,
+      "outputTokenLimit": 65536,
+      "turns": 264,
+      "charactersPerMessage": 18975,
+      "countedTokens": 1003225,
+      "withinAdvertisedLimit": true
+    },
+    {
+      "model": "gemini-3.5-flash-lite",
+      "inputTokenLimit": 1048576,
+      "outputTokenLimit": 65536,
+      "turns": 264,
+      "charactersPerMessage": 18975,
+      "countedTokens": 1002144,
+      "withinAdvertisedLimit": true
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "observedAt": "2026-12-20T12:27:16.556Z",
+  "scope": "Live Vercel, dedicated signed-in synthetic student, production Supabase",
+  "axe": {
+    "landing": [],
+    "comparisonSample": [],
+    "signup": [],
+    "mobileLanding": [],
+    "signin": [],
+    "profile": [],
+    "workspace": []
+  },
+  "publicLanding": true,
+  "examplesAndFAQ": true,
+  "nameAndProfile": true,
+  "restoredLogin": true,
+  "crossTabLogout": true,
+  "browserErrors": []
+}

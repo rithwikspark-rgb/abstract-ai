@@ -1,0 +1,28 @@
+{
+  "startedAt": "2026-12-20T12:28:24.639Z",
+  "scope": "One authenticated synthetic student, one simultaneous wave on the public Vercel alias with hosted Supabase and Gemini.",
+  "profiles": {
+    "requests": 20,
+    "complete": 20,
+    "statuses": {
+      "200": 20
+    },
+    "medianMs": 975,
+    "maxMs": 1228
+  },
+  "chats": {
+    "requests": 3,
+    "complete": 3,
+    "statuses": {
+      "200": 3
+    },
+    "medianMs": 4833,
+    "maxMs": 5313
+  },
+  "models": [
+    "gemini-3.5-flash-lite"
+  ],
+  "sessionPairs": 3,
+  "verifiedMessages": 6,
+  "readbackErrors": 0
+}

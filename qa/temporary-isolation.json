@@ -1,0 +1,51 @@
+{
+  "startedAt": "2026-12-20T12:27:26.359Z",
+  "scope": "Live API with a new synthetic account. Two temporary turns containing an explicit budget, city, class and notebook name, followed by an independent personalised chat.",
+  "before": {
+    "chat_sessions": 0,
+    "chat_messages": 0,
+    "user_memories": 0,
+    "saved_student_tools": 0
+  },
+  "afterTemporary": {
+    "chat_sessions": 0,
+    "chat_messages": 0,
+    "user_memories": 0,
+    "saved_student_tools": 0
+  },
+  "afterNewChat": {
+    "chat_sessions": 1,
+    "chat_messages": 2,
+    "user_memories": 0,
+    "saved_student_tools": 0
+  },
+  "profileUnchanged": true,
+  "recalledInTemporary": true,
+  "absentInNewChat": true,
+  "turns": [
+    {
+      "mode": "temporary",
+      "saved": false,
+      "updated": false,
+      "chips": 2,
+      "model": "gemini-3.5-flash-lite",
+      "leaks": false
+    },
+    {
+      "mode": "temporary",
+      "saved": false,
+      "updated": false,
+      "chips": 2,
+      "model": "gemini-3.5-flash-lite",
+      "leaks": false
+    },
+    {
+      "mode": "personal",
+      "saved": true,
+      "updated": false,
+      "chips": 2,
+      "model": "gemini-3.5-flash-lite",
+      "leaks": false
+    }
+  ]
+}

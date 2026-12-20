@@ -1,5 +1,5 @@
 {
-  "observedAt": "2026-12-20T12:04:17.192Z",
+  "observedAt": "2026-12-20T12:23:22.957Z",
   "scope": "Local Next.js, real Auth and PostgREST, synthetic model and token counter. No hosted inference.",
   "seededMessages": 250,
   "estimatedHistoryTokens": 1000000,
