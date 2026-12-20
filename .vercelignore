@@ -1,0 +1,10 @@
+.env*
+.local
+qa/
+tests/
+scripts/
+docs/
+test-results/
+*.log
+supabase/
+playwright.config.ts

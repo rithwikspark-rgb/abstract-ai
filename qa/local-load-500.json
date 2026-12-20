@@ -1,0 +1,43 @@
+{
+  "observedAt": "2026-12-20T08:30:13.074Z",
+  "scope": "Two simultaneous-request waves against a local production build. Real GoTrue, PostgREST and PostgreSQL. Synthetic Gemini SSE. No hosted load.",
+  "identities": 500,
+  "postgrestPool": 15,
+  "profile": {
+    "requests": 500,
+    "complete": 500,
+    "statuses": {
+      "200": 500
+    },
+    "durationMs": 4812,
+    "latencyMs": {
+      "p50": 4713,
+      "p95": 4750,
+      "p99": 4766,
+      "max": 4772
+    }
+  },
+  "chat": {
+    "requests": 500,
+    "complete": 500,
+    "statuses": {
+      "200": 500
+    },
+    "durationMs": 7591,
+    "latencyMs": {
+      "p50": 7404,
+      "p95": 7533,
+      "p99": 7567,
+      "max": 7569
+    }
+  },
+  "counts": {
+    "sessions": 500,
+    "messages": 1000,
+    "summarized": 500,
+    "owner_mismatches": 0,
+    "with_chips": 500
+  },
+  "syntheticCalls": 500,
+  "streamPeakSinceGatewayStart": 382
+}

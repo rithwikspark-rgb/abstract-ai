@@ -1,0 +1,6 @@
+.local
+.next
+node_modules
+next-env.d.ts
+qa
+pnpm-lock.yaml
